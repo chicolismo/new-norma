@@ -1,0 +1,156 @@
+body,
+html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: Arial, sans-serif;
+}
+
+code {
+    font-size: 18px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.toolbar {
+    background-color: #333;
+    color: white;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toolbar h1 {
+    margin: 0;
+    font-size: 1.5em;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.editor-container {
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+.editor {
+    flex-grow: 1;
+    /* width: 50%; */
+    width: auto;
+    height: 100%;
+    border-right: 1px solid #ddd;
+    box-sizing: border-box;
+}
+
+.messages {
+    flex-grow: 0;
+    background-color: #333;
+    width: 0;
+    height: 100%;
+    overflow-y: auto;
+    transition: width 0.2s ease-in-out;
+}
+
+.messages.visible {
+    padding: 10px;
+    width: 500px;
+}
+
+.message {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px outset color-mix(in oklch, #f8d7da, black 20%);
+    user-select: none;
+}
+
+.message:active {
+    padding: 10px;
+    padding-bottom: 9px;
+    padding-top: 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px inset color-mix(in oklch, #f8d7da, black 20%);
+}
+
+.error {
+    background-color: #721c24;
+    color: #f8d7da;
+}
+
+.warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+/* Editor syntax */
+
+.ace_editor .ace_label {
+    color: pink;
+}
+
+.ace_editor .ace_register-name {
+    color: red;
+}
+
+.noselection .ace_marker-layer .ace_selection {
+    background: transparent;
+}
+
+.noselection .ace_cursor {
+    color: transparent;
+}
+
+/* Result Area */
+.result-area {
+    background-color: #333;
+    color: white;
+    display: flex;
+    flex-grow: 1;
+    overflow: hidden;
+}
+
+#result {
+    width: 70%;
+    height: 100%;
+    border-right: 1px solid #ddd;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+#registers {
+    padding: 10px;
+    width: 30%;
+    min-width: 300px;
+}
+
+.hide {
+    display: none;
+}
+
+#toggle-vim-mode-button {
+    width: auto;
+    height: auto;
+    width: 48px;
+    height: 48px;
+    background: default;
+    border-radius: 4px;
+}
+
+#toggle-vim-mode:checked+#toggle-vim-mode-button {
+    background: lightgreen;
+}

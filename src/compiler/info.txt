@@ -1,0 +1,1 @@
+interpreter definitions --tokens --trace test.norma ../Norma.g4

@@ -1,0 +1,44 @@
+// // f(x) = x^3 + 2x
+//
+// operation clear(R1) {
+//     1: if zero R1 then goto return else goto 2
+//     2: do dec R1 goto 1
+// }
+//
+// operation copy(R1, R2) {
+//     1: do clear(R2) goto 2
+//     2: do clear(COPY1) goto 3
+//     3: if zero R1 then goto 7 else goto 4
+//     4: do inc R2 goto 5
+//     5: do inc COPY1 goto 6
+//     6: do dec R1 goto 3
+//     7: if zero COPY1 then goto return else goto 8
+//     8: do inc R1 goto 9
+//     9: do dec COPY1 goto 7
+// }
+//
+// operation sum(R1, R2) {
+//     1: do copy(R1, C) goto 2
+//     2: if zero C then goto return else goto 3
+//     3: do dec C goto 4
+//     4: do inc R2 goto 2
+// }
+//
+// operation multiply(R1, R2) {
+//     1: do clear(MUL) goto 2
+//     2: if zero R2 then goto 5 else goto 3
+//     3: do sum(R1, MUL) goto 4
+//     4: do dec R2 goto 2
+//     5: do copy(MUL, R2) goto return
+// }
+// operation cube(R1, R2) {
+//     1: do copy(R1, CUBE1) goto 2
+//     2: do multiply(R1, CUBE1) goto 3
+//     3: do multiply(R1, CUBE1) goto 4
+//     4: do copy(CUBE1, R2) goto return
+// }
+//
+main {
+    0: do inc X[10][0] goto 1
+}
+
