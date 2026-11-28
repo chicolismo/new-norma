@@ -15,118 +15,71 @@ import { Listener } from './compiler/Listener';
 import { NormaMono, type RegVal } from './compiler/NormaMono';
 import { ErrorListener, type ParserError } from "./compiler/ErrorListener";
 import { expandMacros } from "./compiler/MacroExpansion";
-import type { Program } from "./compiler/Ast";
-
-// {{{
-const p = `
-operation foo(XY, R) {
-    1: do W <- XY goto 2
-    2: do W2 <- X[R] goto end
-}
-
-main {
-    1: do X <- [1, 2, 3] goto 2
-    2: do Y <- 2 goto 3
-    3: do foo(X[Y], Y) goto end
-}
-`;
-
-const program1 = `
-// Sums the content of R2 to R1
-operation sum(R1, R2) {
-    1: do SumTemp <- R2 goto 2 // Preserves the content of R2
-    2: if zero SumTemp then goto end else goto 3 // End is the "terminal" label
-    3: do inc R1 goto 4
-    4: do dec SumTemp goto 2
-}
-
-// Sums the contents of array R1 with length L to R2
-operation sumArray(R1, L, R2) {
-    bullshit: do W <- [] goto nextBullShit
-    nextBullShit: do W[L] <- R1 goto start
-
-    start: do dec L goto 2
-    2: if zero L then goto 5 else goto 3 // if SumArrayI is zero, go to last sum and finish.
-            3: do sum(R2, R1[L]) goto 4
-        4: do dec L goto 2
-    5: do sum(R2, R1[L]) goto end // goto "final" label
-}
-
-main {
-    1: do X <- [1, 2, 3, 4, 5, 6] goto 2
-    2: do W <- X[4] goto 3
-    3: do Len <- 6 goto 4
-    4: do Y <- 0 goto 5
-    5: do sumArray(X, Len, Y) goto end
-}
-`;
-const testProgram = `
-// f(x) = x^3 + 2x
-
-operation clear(R1) {
-    1: if zero R1 then goto return else goto 2
-    2: do dec R1 goto 1
-}
-
-operation clear(R1, R2) {
-    1: do clear(R1) goto 2
-    2: do clear(R2) goto return
-}
-
-test isGreaterThanZero(R1) {
-    1: if zero R1 then goto true else goto false
-}
-
-operation copy(R1, R2) {
-    1: do clear(R2) goto 2
-    2: do clear(COPY1) goto 3
-
-    3: if zero R1 then goto 7 else goto 4
-    4: do inc R2 goto 5
-    5: do inc COPY1 goto 6
-    6: do dec R1 goto 3
-
-    7: if zero COPY1 then goto return else goto 8
-    8: do inc R1 goto 9
-    9: do dec COPY1 goto 7
-}
-
-operation sum(R1, R2) {
-    1: do copy(R1, C) goto 2
-    2: if zero C then goto return else goto 3
-    3: do dec C goto 4
-    4: do inc R2 goto 2
-}
-
-operation multiply(R1, R2) {
-    1: do clear(MUL) goto 2
-    2: if zero R2 then goto 5 else goto 3
-    3: do sum(R1, MUL) goto 4
-    4: do dec R2 goto 2
-    5: do copy(MUL, R2) goto return
-}
-
-operation cube(R1, R2) {
-    1: do copy(R1, CUBE1) goto 2
-    2: do multiply(R1, CUBE1) goto 3
-    3: do multiply(R1, CUBE1) goto 4
-    4: do copy(CUBE1, R2) goto return
-}
-
-main {
-    0: do X[0] <- 1 goto 1
-    1: do copy(X, A) goto 2
-    2: do copy(X, B) goto 3
-    3: do multiply(B, A) goto 4
-    4: do Z <- X goto end
-}
-`;
-// }}}
+import type { Block, Program } from "./compiler/Ast";
 
 function main() {
     const editor = createEditor("editor");
     editor.setOptions({ scrollPastEnd: 1 });
-    editor.setValue(program1, 1);
+    const testProgram = `
+    operation clear(R1) {
+        1: if zero R1 then goto return else goto 2
+        2: do dec R1 goto 1
+    }
+
+    operation clear(R1, R2) {
+        1: do clear(R1) goto 2
+        2: do clear(R2) goto return
+    }
+
+    test isGreaterThanZero(R1) {
+        1: if zero R1 then goto true else goto false
+    }
+
+    operation copy(R1, R2) {
+        1: do clear(R2) goto 2
+        2: do clear(COPY1) goto 3
+
+        3: if zero R1 then goto 7 else goto 4
+        4: do inc R2 goto 5
+        5: do inc COPY1 goto 6
+        6: do dec R1 goto 3
+
+        7: if zero COPY1 then goto return else goto 8
+        8: do inc R1 goto 9
+        9: do dec COPY1 goto 7
+    }
+
+    operation sum(R1, R2) {
+        1: do copy(R1, C) goto 2
+        2: if zero C then goto return else goto 3
+        3: do dec C goto 4
+        4: do inc R2 goto 2
+    }
+
+    operation multiply(R1, R2) {
+        1: do clear(MUL) goto 2
+        2: if zero R2 then goto 5 else goto 3
+        3: do sum(R1, MUL) goto 4
+        4: do dec R2 goto 2
+        5: do copy(MUL, R2) goto return
+    }
+
+    operation cube(R1, R2) {
+        1: do copy(R1, CUBE1) goto 2
+        2: do multiply(R1, CUBE1) goto 3
+        3: do multiply(R1, CUBE1) goto 4
+        4: do copy(CUBE1, R2) goto return
+    }
+
+    main {
+        0: do X <- 8 goto 1
+        1: do copy(X, A) goto 2
+        2: do copy(X, B) goto 3
+        3: do multiply(B, A) goto 4
+        4: do Z <- X goto end
+    }
+    `;
+    editor.setValue(testProgram);
     editor.clearSelection();
     editor.focus();
 
@@ -143,27 +96,12 @@ function main() {
     const toggleVimModeCheckBox = document.getElementById("toggle-vim-mode") as HTMLInputElement;
     const toggleVimModeButton = document.getElementById("toggle-vim-mode-button") as HTMLButtonElement;
 
-    const monoEditor = createEditor("result");
-    monoEditor.setOptions({
-        enableAutoIndent: true,
-        fontSize: "18px",
-        highlightActiveLine: true,
-        highlightGutterLine: false,
-        highlightSelectedWord: true,
-        readOnly: true,
-        scrollPastEnd: 1,
-        selectionStyle: "text",
-        showLineNumbers: false,
-        showPrintMargin: false,
-    });
-    monoEditor.container.classList.add("noselection");
     messageArea.style.backgroundColor = window.getComputedStyle(editor.container).backgroundColor;
 
     addScrollToErrorBehaviour(editor, messageArea);
 
     toggleVimModeCheckBox.addEventListener('click', (e: Event) => {
         const t = e.target! as HTMLInputElement;
-        console.log(t.value);
         if (t.value === 'off') {
             editor.setKeyboardHandler('ace/keyboard/vim');
         }
@@ -177,24 +115,12 @@ function main() {
 
     const editorContainer = document.querySelector(".editor-container") as HTMLDivElement;
     const resultContainer = document.querySelector(".result-area") as HTMLDivElement;
-    const result = document.getElementById("result") as HTMLDivElement;
-
-    let isProgramCopiled = false;
 
     const timeToCheck = 1000;
     const handleEditorChange = debounce(() => {
         createProgram();
     }, timeToCheck);
-
     editor.session.on('change', handleEditorChange);
-
-    // const editorContainerDisplay = editorContainer.style.display;
-    // const resultAreaDisplay = resultContainer.style.display;
-
-    function arrayToString(xs: RegVal[]): String {
-        return '[' + xs.map(x => Array.isArray(x) ? arrayToString(x) : x.toString()).join(', ') + ']';
-    }
-
 
     compileButton.onclick = () => {
         const result = compile();
@@ -202,22 +128,47 @@ function main() {
             showErrors(editor, messageArea, result);
         }
         else {
+            (document.getElementById("result") as HTMLDivElement).innerHTML = "";
+            (document.getElementById("registers") as HTMLDivElement).innerHTML = "";
             const norma = result;
             const lines = new Map<string, number>
-            monoEditor.setValue(norma.main.instructions.map(instToString).join("\n"), -1);
-
+            const instructions = norma.main.instructions;
             let i = 1;
-            for (const inst of norma.main.instructions) {
+            for (const inst of instructions) {
                 lines.set(inst.label, i++);
             }
+            const stringValue = instructions.map(instToString).join("\n");
+
+            const monoEditor = createEditor("result");
+            monoEditor.resize();
+            monoEditor.setOptions({
+                enableAutoIndent: true,
+                fontSize: "18px",
+                highlightActiveLine: true,
+                highlightGutterLine: false,
+                highlightSelectedWord: true,
+                readOnly: true,
+                scrollPastEnd: 1,
+                selectionStyle: "text",
+                showLineNumbers: false,
+                showPrintMargin: false,
+            });
+            monoEditor.container.classList.add("noselection");
+            monoEditor.setValue(stringValue);
 
             function scrollToInstruction(norma: NormaMono) {
                 const line = lines.get(norma.nextLabel);
-                if (line) {
-                    monoEditor.moveCursorTo(line, 0);
-                    monoEditor.scrollToLine(line, true, true, () => {});
+                if (line && monoEditor) {
+                    monoEditor.moveCursorTo(line - 1, 0);
+                    monoEditor.scrollToLine(line - 1, true, true, () => {});
                 }
             }
+
+            editProgramButton.onclick = () => {
+                monoEditor.destroy();
+                toggleVisibility();
+                editor.focus();
+            };
 
             stepProgramButton.onclick = () => {
                 norma.tryExecuteNextInstruction();
@@ -226,16 +177,21 @@ function main() {
             };
 
             let isRunning = false;
+            const n = 10000;
             function runTimeout(milliseconds: number): void {
                 setTimeout(() => {
-                    if (isRunning) {
-                        for (let i = 0; i < 100 && !norma.isHalted; ++i) {
-                            norma.tryExecuteNextInstruction();
+                    for (let i = 0; i < n; ++i) {
+                        norma.tryExecuteNextInstruction();
+                        if (norma.isHalted) {
+                            isRunning = false;
+                            break;
                         }
-                        scrollToInstruction(norma);
-                        updateRegiterAreas(norma);
                     }
-                    runTimeout(milliseconds);
+                    scrollToInstruction(norma);
+                    updateRegiterAreas(norma);
+                    if (isRunning) {
+                        runTimeout(milliseconds);
+                    }
                 }, milliseconds);
             }
 
@@ -266,11 +222,6 @@ function main() {
         }
         registerArea.innerHTML = paragraphs.join("\n");
     }
-
-    editProgramButton.onclick = () => {
-        toggleVisibility();
-        editor.focus();
-    };
 
     function toggleVisibility() {
         compileButton.toggleAttribute('hidden');
@@ -313,16 +264,18 @@ function main() {
     function createProgram(): Program | undefined {
         clearErrorMessages();
 
-        const code: string = editor.getValue();
+        const code: string = editor.session.getValue();
         const stream: CharStream = CharStream.fromString(code);
 
         const errorListener = new ErrorListener();
         const lexer = new NormaLexer(stream);
-        lexer.addErrorListener(errorListener);
+        lexer.removeErrorListeners();           // remove o error listener padrão que usa `console.error()`
+        lexer.addErrorListener(errorListener);  // usa meu próprio errorListener                           
 
         const tokenStream = new CommonTokenStream(lexer);
         const parser = new NormaParser(tokenStream);
-        parser.addErrorListener(errorListener);
+        parser.removeErrorListeners();          // remove o error listener padrão que usa `console.error()`
+        parser.addErrorListener(errorListener); // usa meu próprio errorListener
 
         const tree: DefinitionsContext = parser.definitions();
 
@@ -345,18 +298,17 @@ function main() {
     }
 
     function compile(): NormaMono | string[] {
-        isProgramCopiled = false;
         const program = createProgram();
         if (program) {
-            if (!program.main) {
-                return ["Programa não contém &ldquo;<code>main</code>&rdquo;"];
-            }
-            else {
-                const mainBlock = expandMacros(program)
+            if (program.main) {
+                type ValidProgram = Program & { main: Block };
+                const mainBlock = expandMacros(program as ValidProgram);
                 const normaMono = new NormaMono(mainBlock);
-                isProgramCopiled = true;
                 toggleVisibility();
                 return normaMono;
+            }
+            else {
+                return ["Programa não contém &ldquo;<code>main</code>&rdquo;"];
             }
         }
         return ["Programa não definido"];
@@ -408,7 +360,6 @@ function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivEleme
             const target = e.target;
             if (target && target instanceof HTMLElement) {
                 const clicked = target.closest('.message') as HTMLParagraphElement;
-                console.log(clicked);
                 const lineNumber = clicked.dataset.errorLine;
                 const columnNumber = clicked.dataset.errorColumn;
                 if (lineNumber && columnNumber) {
@@ -422,6 +373,10 @@ function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivEleme
             }
         });
     });
+}
+
+function arrayToString(xs: RegVal[]): String {
+    return '[' + xs.map(x => Array.isArray(x) ? arrayToString(x) : x.toString()).join(', ') + ']';
 }
 
 document.addEventListener('DOMContentLoaded', main);

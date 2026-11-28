@@ -150,8 +150,10 @@ export function programToHtml(program: Program): string {
         result.push(strings.join("<br />"));
     }
     const strings: string[] = ['<span class="macro-name">main</span> {'];
-    for (const inst of program.main.block.instructions) {
-        strings.push(indentation + instToHtml(inst));
+    if (program.main) {
+        for (const inst of program.main.block.instructions) {
+            strings.push(indentation + instToHtml(inst));
+        }
     }
     strings.push("}");
     result.push(strings.join("<br />"));
@@ -306,6 +308,8 @@ export function mainToString(main: Main): string {
 
 export function programToString(program: Program): string {
     const strings: string[] = program.macros.map(macroToString);
-    strings.push(mainToString(program.main));
+    if (program.main) {
+        strings.push(mainToString(program.main));
+    }
     return strings.join("\n\n");
 }

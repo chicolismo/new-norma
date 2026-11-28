@@ -1,6 +1,6 @@
 
 import * as antlr from "antlr4ng";
-import { Token } from "antlr4ng";
+// import { Token } from "antlr4ng";
 
 
 export class NormaLexer extends antlr.Lexer {

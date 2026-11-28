@@ -255,6 +255,7 @@ export class NormaMono {
             this.executeNextInstruction();
         }
         catch (e) {
+            this.isHalted = true;
             // Estado inválido, resetar
             this.reset();
             alert("Erro: " + (e as Error).message);

@@ -1,7 +1,7 @@
 // Imports {{{
 import type { RegVal } from "./NormaMono";
 import type { Block, Inst, Macro, Program, Label, Main, RegArg, ConstArg, RegParam, Indexing, ArrayArg, } from "./Ast";
-import type { ArgsContext, DefMainContext, DefOperationContext, DefTestContext, InstructionContext } from "./NormaParser";
+import type { ArgsContext, DefMainContext, DefOperationContext, DefTestContext } from "./NormaParser";
 import { NormaListener } from "./NormaListener";
 import {
     AddRegisterContext, ArrayLiteralContext, CallCommandContext, CallTestContext, DecRegisterContext, DefinitionsContext,

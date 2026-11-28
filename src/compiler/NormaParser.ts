@@ -1,11 +1,10 @@
 
 import * as antlr from "antlr4ng";
-import { Token } from "antlr4ng";
 
 import { NormaListener } from "./NormaListener.js";
 // for running tests with parameters, TODO: discuss strategy for typed parameters in CI
 // eslint-disable-next-line no-unused-vars
-type int = number;
+// type int = number;
 
 
 export class NormaParser extends antlr.Parser {

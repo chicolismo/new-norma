@@ -1,5 +1,5 @@
 import { BaseErrorListener, Parser, RecognitionException, Recognizer, Token } from "antlr4ng";
-import { DefinitionContext, DefOperationContext, DefTestContext } from "./NormaParser";
+import { DefOperationContext, DefTestContext } from "./NormaParser";
 
 export interface ParserError {
     line: number,

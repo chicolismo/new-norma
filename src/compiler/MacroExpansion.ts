@@ -282,7 +282,7 @@ function mapRegs(f: (reg: RegArg) => RegArg, list: Inst[]): Inst[] {
                 break;
             }
             default: {
-                throw new Error("Instruction type not treated: " + inst.type);
+                throw new Error("Instruction type not treated: ");
             }
         }
     }
@@ -459,8 +459,8 @@ function combineMacro(macro: Macro, b: Block): Block {
     return { label: newLabel, instructions: newInstructions };
 }
 
-export function expandMacros(prog: Program): Block {
-    // macroExpansionErrors = [];
+type ValidProgram = Program & { main: Block };
+export function expandMacros(prog: ValidProgram): Block {
     const b = prog.main.block;
     let monoBlock = b;
     const macros = prog.macros;
