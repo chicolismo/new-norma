@@ -79,7 +79,7 @@ function main() {
         4: do Z <- X goto end
     }
     `;
-    editor.setValue(testProgram);
+    // editor.setValue(testProgram);
     editor.clearSelection();
     editor.focus();
 
