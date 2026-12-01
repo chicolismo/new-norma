@@ -1,8 +1,7 @@
-import "./editor"; // Necessário para importar o resto
 import "ace-builds";
-import "ace-builds/src-noconflict/keybinding-vim";
-// import * as vim from "ace-builds/src-noconflict/keybinding-vim";
+import 'ace-builds/esm-resolver';
 import "ace-builds/src-noconflict/ext-searchbox";
+import "./editor";
 import { instToString } from "./compiler/Utils";
 import { Ace } from "ace-builds";
 import './style.css';
@@ -15,72 +14,72 @@ import { Listener } from './compiler/Listener';
 import { NormaMono, type RegVal } from './compiler/NormaMono';
 import { ErrorListener, type ParserError } from "./compiler/ErrorListener";
 import { expandMacros } from "./compiler/MacroExpansion";
-import type { Block, Program } from "./compiler/Ast";
+import type { Program } from "./compiler/Ast";
 
 function main() {
+    const testProgram = `operation clear(R1) {
+    1: if zero R1 then goto return else goto 2
+    2: do dec R1 goto 1
+}
+
+operation clear(R1, R2) {
+    1: do clear(R1) goto 2
+    2: do clear(R2) goto return
+}
+
+test isGreaterThanZero(R1) {
+    1: if zero R1 then goto true else goto false
+}
+
+operation copy(R1, R2) {
+    1: do clear(R2) goto 2
+    2: do clear(COPY1) goto 3
+
+    3: if zero R1 then goto 7 else goto 4
+    4: do inc R2 goto 5
+    5: do inc COPY1 goto 6
+    6: do dec R1 goto 3
+
+    7: if zero COPY1 then goto return else goto 8
+    8: do inc R1 goto 9
+    9: do dec COPY1 goto 7
+}
+
+operation sum(R1, R2) {
+    1: do copy(R1, C) goto 2
+    2: if zero C then goto return else goto 3
+    3: do dec C goto 4
+    4: do inc R2 goto 2
+}
+
+operation multiply(R1, R2) {
+    1: do clear(MUL) goto 2
+    2: if zero R2 then goto 5 else goto 3
+    3: do sum(R1, MUL) goto 4
+    4: do dec R2 goto 2
+    5: do copy(MUL, R2) goto return
+}
+
+operation cube(R1, R2) {
+    1: do copy(R1, CUBE1) goto 2
+    2: do multiply(R1, CUBE1) goto 3
+    3: do multiply(R1, CUBE1) goto 4
+    4: do copy(CUBE1, R2) goto return
+}
+
+main {
+    0: do X <- 8 goto 1
+    1: do copy(X, A) goto 2
+    2: do copy(X, B) goto 3
+    3: do multiply(B, A) goto 4
+    4: do Z <- X goto end
+}`;
     const editor = createEditor("editor");
     editor.setOptions({ scrollPastEnd: 1 });
-    const testProgram = `
-    operation clear(R1) {
-        1: if zero R1 then goto return else goto 2
-        2: do dec R1 goto 1
-    }
-
-    operation clear(R1, R2) {
-        1: do clear(R1) goto 2
-        2: do clear(R2) goto return
-    }
-
-    test isGreaterThanZero(R1) {
-        1: if zero R1 then goto true else goto false
-    }
-
-    operation copy(R1, R2) {
-        1: do clear(R2) goto 2
-        2: do clear(COPY1) goto 3
-
-        3: if zero R1 then goto 7 else goto 4
-        4: do inc R2 goto 5
-        5: do inc COPY1 goto 6
-        6: do dec R1 goto 3
-
-        7: if zero COPY1 then goto return else goto 8
-        8: do inc R1 goto 9
-        9: do dec COPY1 goto 7
-    }
-
-    operation sum(R1, R2) {
-        1: do copy(R1, C) goto 2
-        2: if zero C then goto return else goto 3
-        3: do dec C goto 4
-        4: do inc R2 goto 2
-    }
-
-    operation multiply(R1, R2) {
-        1: do clear(MUL) goto 2
-        2: if zero R2 then goto 5 else goto 3
-        3: do sum(R1, MUL) goto 4
-        4: do dec R2 goto 2
-        5: do copy(MUL, R2) goto return
-    }
-
-    operation cube(R1, R2) {
-        1: do copy(R1, CUBE1) goto 2
-        2: do multiply(R1, CUBE1) goto 3
-        3: do multiply(R1, CUBE1) goto 4
-        4: do copy(CUBE1, R2) goto return
-    }
-
-    main {
-        0: do X <- 8 goto 1
-        1: do copy(X, A) goto 2
-        2: do copy(X, B) goto 3
-        3: do multiply(B, A) goto 4
-        4: do Z <- X goto end
-    }
-    `;
+    let selectedTheme = "gruvbox";
+    setTheme(selectedTheme);
     // editor.setValue(testProgram);
-    editor.clearSelection();
+    // editor.clearSelection();
     editor.focus();
 
     const compileButton = document.getElementById("compile") as HTMLButtonElement;
@@ -88,28 +87,50 @@ function main() {
     const saveFileButton = document.getElementById("save-file") as HTMLButtonElement;
     const messageArea = document.getElementById("messages") as HTMLDivElement;
     const registerArea = document.getElementById("registers") as HTMLDivElement;
+    const editingGroup = document.getElementById("editing-group") as HTMLDivElement;
+    const runningGroup = document.getElementById("running-group") as HTMLDivElement;
+    // const setXLabel = document.getElementById("set-x-label") as HTMLLabelElement;
+    const stepCountLabel = document.getElementById("step-count-label") as HTMLLabelElement;
+    const setXInput = document.getElementById("set-x-input") as HTMLInputElement;
+    const setXButton = document.getElementById("set-x") as HTMLButtonElement;
     const editProgramButton = document.getElementById("edit-program") as HTMLButtonElement;
     const stepProgramButton = document.getElementById("step-program") as HTMLButtonElement;
+    const stepCountRange = document.getElementById("step-count") as HTMLInputElement;
     const runProgramButton = document.getElementById("run-program") as HTMLButtonElement;
     const stopProgramButton = document.getElementById("stop-program") as HTMLButtonElement;
     const resetProgramButton = document.getElementById("reset-program") as HTMLButtonElement;
     const toggleVimModeCheckBox = document.getElementById("toggle-vim-mode") as HTMLInputElement;
     const toggleVimModeButton = document.getElementById("toggle-vim-mode-button") as HTMLButtonElement;
 
-    messageArea.style.backgroundColor = window.getComputedStyle(editor.container).backgroundColor;
+    const toggleThemeButton = document.getElementById('toggle-theme-button') as HTMLButtonElement;
+    const bodyElement: HTMLBodyElement = document.body as HTMLBodyElement;
+
+    function applyTheme(theme: 'dark' | 'light') {
+        bodyElement.setAttribute('data-theme', theme);
+        toggleThemeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+        localStorage.setItem('norma-theme', theme);
+
+        const aceTheme = theme === 'dark' ? 'cloud_editor_dark' : 'textmate';
+        setTheme(aceTheme);
+    }
+
+    const savedTheme = (localStorage.getItem('norma-theme') as 'dark' | 'light') || 'dark';
+    applyTheme(savedTheme);
+
+    toggleThemeButton.addEventListener('click', () => {
+        const current = bodyElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    stepCountLabel.innerText = stepCountRange.value;
 
     addScrollToErrorBehaviour(editor, messageArea);
 
     toggleVimModeCheckBox.addEventListener('click', (e: Event) => {
         const t = e.target! as HTMLInputElement;
-        if (t.value === 'off') {
-            editor.setKeyboardHandler('ace/keyboard/vim');
-        }
-        else {
-            editor.setKeyboardHandler(null);
-        }
-        t.value = t.value === 'on' ? 'off' : 'on';
+        setVimModeIfChecked(editor, t);
     });
+    setVimModeIfChecked(editor, toggleVimModeCheckBox);
 
     toggleVimModeButton.onclick = () => toggleVimModeCheckBox.click();
 
@@ -130,7 +151,7 @@ function main() {
         else {
             (document.getElementById("result") as HTMLDivElement).innerHTML = "";
             (document.getElementById("registers") as HTMLDivElement).innerHTML = "";
-            const norma = result;
+            const norma: NormaMono = result;
             const lines = new Map<string, number>
             const instructions = norma.main.instructions;
             let i = 1;
@@ -139,9 +160,11 @@ function main() {
             }
             const stringValue = instructions.map(instToString).join("\n");
 
+
             const monoEditor = createEditor("result");
             monoEditor.resize();
             monoEditor.setOptions({
+                theme: selectedTheme,
                 enableAutoIndent: true,
                 fontSize: "18px",
                 highlightActiveLine: true,
@@ -155,6 +178,10 @@ function main() {
             });
             monoEditor.container.classList.add("noselection");
             monoEditor.setValue(stringValue);
+
+            editor.renderer.on('themeChange', () => {
+                monoEditor.setTheme(editor.renderer.getTheme());
+            });
 
             function scrollToInstruction(norma: NormaMono) {
                 const line = lines.get(norma.nextLabel);
@@ -170,6 +197,19 @@ function main() {
                 editor.focus();
             };
 
+            setXButton.onclick = () => {
+                const value = setXInput.value;
+                norma.setX(value);
+                updateRegiterAreas(norma);
+            };
+
+            setXInput.onkeydown = (e: KeyboardEvent) => {
+                if (e.key === 'Enter') {
+                    setXButton.click();
+                    e.preventDefault();
+                }
+            };
+
             stepProgramButton.onclick = () => {
                 norma.tryExecuteNextInstruction();
                 scrollToInstruction(norma);
@@ -177,7 +217,7 @@ function main() {
             };
 
             let isRunning = false;
-            const n = 10000;
+            let n = 100000;
             function runTimeout(milliseconds: number): void {
                 setTimeout(() => {
                     for (let i = 0; i < n; ++i) {
@@ -194,6 +234,15 @@ function main() {
                     }
                 }, milliseconds);
             }
+
+            stepCountRange.oninput = () => {
+                stepCountLabel.innerText = stepCountRange.value;
+            }
+
+            stepCountRange.onchange = (): void => {
+                const value: number = parseInt(stepCountRange.value);
+                n = value;
+            };
 
             runProgramButton.onclick = () => {
                 isRunning = true;
@@ -224,19 +273,12 @@ function main() {
     }
 
     function toggleVisibility() {
-        compileButton.toggleAttribute('hidden');
 
         editorContainer.classList.toggle('hide');
         resultContainer.classList.toggle('hide');
 
-        loadFileButton.toggleAttribute('hidden');
-
-        saveFileButton.toggleAttribute('hidden');
-        editProgramButton.toggleAttribute('hidden');
-        stepProgramButton.toggleAttribute('hidden');
-        runProgramButton.toggleAttribute('hidden');
-        stopProgramButton.toggleAttribute('hidden');
-        resetProgramButton.toggleAttribute('hidden');
+        editingGroup.classList.toggle("hide");
+        runningGroup.classList.toggle("hide");
     }
 
     loadFileButton.addEventListener('click', async _ => {
@@ -267,15 +309,17 @@ function main() {
         const code: string = editor.session.getValue();
         const stream: CharStream = CharStream.fromString(code);
 
+        // const errorStrategy = new PortugueseErrorStrategy();
         const errorListener = new ErrorListener();
         const lexer = new NormaLexer(stream);
         lexer.removeErrorListeners();           // remove o error listener padrão que usa `console.error()`
-        lexer.addErrorListener(errorListener);  // usa meu próprio errorListener                           
+        lexer.addErrorListener(errorListener);  // usa meu próprio errorListener
 
         const tokenStream = new CommonTokenStream(lexer);
         const parser = new NormaParser(tokenStream);
         parser.removeErrorListeners();          // remove o error listener padrão que usa `console.error()`
         parser.addErrorListener(errorListener); // usa meu próprio errorListener
+        // parser.errorHandler = errorStrategy;
 
         const tree: DefinitionsContext = parser.definitions();
 
@@ -300,20 +344,26 @@ function main() {
     function compile(): NormaMono | string[] {
         const program = createProgram();
         if (program) {
-            if (program.main) {
-                type ValidProgram = Program & { main: Block };
-                const mainBlock = expandMacros(program as ValidProgram);
+            if (program.main && program.main.block) {
+                if (program.main.block.instructions.length === 0) {
+                    return ["A &ldquo;main&rdquo; não pode ser vazia"];
+                }
+                const mainBlock = expandMacros(program);
                 const normaMono = new NormaMono(mainBlock);
                 toggleVisibility();
                 return normaMono;
-            }
-            else {
+            } else {
                 return ["Programa não contém &ldquo;<code>main</code>&rdquo;"];
             }
         }
         return ["Programa não definido"];
     };
 
+    function setTheme(theme: string) {
+        const fullPath = "ace/theme/" + theme;
+        selectedTheme = fullPath;
+        editor.setTheme(selectedTheme);
+    }
 }
 
 function showErrors(editor: Ace.Editor, messageArea: HTMLDivElement, errors: ParserError[] | string[]) {
@@ -378,5 +428,16 @@ function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivEleme
 function arrayToString(xs: RegVal[]): String {
     return '[' + xs.map(x => Array.isArray(x) ? arrayToString(x) : x.toString()).join(', ') + ']';
 }
+
+function setVimModeIfChecked(editor: Ace.Editor, input: HTMLInputElement) {
+    if (input.checked) {
+        editor.setKeyboardHandler('ace/keyboard/vim');
+    }
+    else {
+        editor.setKeyboardHandler(null);
+    }
+}
+
+
 
 document.addEventListener('DOMContentLoaded', main);

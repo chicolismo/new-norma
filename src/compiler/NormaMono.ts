@@ -5,11 +5,8 @@ export type Nat = bigint;
 export type RegVal = Nat | RegVal[];
 type Index = number | Nat;
 
-// const assert = console.assert;
 const clone = globalThis.structuredClone;
 const max = (a: Nat, b: Nat) => a > b ? a : b;
-// const errorDialog = document.getElementById('error-message-dialog') as HTMLDialogElement;
-// const errorMessage = document.getElementById("error-message") as HTMLParagraphElement;
 
 export const ONE: Nat = 1n;
 export const ZERO: Nat = 0n;
@@ -21,34 +18,16 @@ function debug(...args: any): void {
     }
 }
 
-// function showErrorDialog(message: string) {
-//     errorMessage.innerText = message;
-//     errorDialog.showModal();
-// }
-
 export class NormaMono {
-    // root: HTMLElement | undefined;
     registerNames: Set<string>;
     isRunning = false;
     step: number = 0;
     nextLabel: Label = '';
     instructionMap: Map<Label, Inst>;
     memory: Map<RegisterName, RegVal>;
-    // registerOutput: Map<RegisterName, HTMLDivElement> | undefined;
-    // instructionTable: HTMLTableElement | undefined;
-    // output: HTMLDivElement | undefined;
-    // currentInstructionLabel: HTMLLabelElement | undefined;
     main: Block;
     isHalted = false;
-    // xField: HTMLInputElement | undefined;
-    // stepButton: HTMLButtonElement | undefined;
-    // runButton: HTMLButtonElement | undefined;
-    // stopButton: HTMLButtonElement | undefined;
-    // resetButton: HTMLButtonElement | undefined;
-    // blockUICheckbox: HTMLInputElement | undefined;
-    // errors: string[] = [];
 
-    // constructor(root: HTMLElement | undefined, program: Program) {
     constructor(mainBlock: Block) {
         this.main = mainBlock;
         this.nextLabel = this.main.label; // Starting label
@@ -66,8 +45,9 @@ export class NormaMono {
         }
     }
 
-    public setX(x: RegVal): void {
-        this.memory.set('X', x);
+    public setX(text: string): void {
+        const value: RegVal = this.jsonToRegVal(text);
+        this.memory.set('X', value);
     }
 
     public reset(): void {
@@ -213,40 +193,6 @@ export class NormaMono {
     }
 
     /**
-     * Runs the program to completion.
-     *
-     * @param wait The number of milliseconds between the execution of each
-     * instruction.
-     */
-    // public run(): void {
-    //     // if (this.runButton && this.stopButton) {
-    //     //     this.runButton.disabled = true;
-    //     //     this.stopButton.disabled = false;
-    //     // }
-    //     this.isRunning = true;
-    //     if (!this.blockUICheckbox || this.blockUICheckbox.checked) {
-    //         while (this.isRunning) {
-    //             this.tryExecuteNextInstruction();
-    //         }
-    //     }
-    //     else {
-    //         this.runTimeout(0);
-    //     }
-    //     for (const reg of this.registerNames) {
-    //         debug("Reg: ", reg, this.memory.get(reg)!.toString());
-    //     }
-    // }
-
-    // public runTimeout(milliseconds: number): void {
-    //     setTimeout(() => {
-    //         if (this.isRunning) {
-    //             this.tryExecuteNextInstruction();
-    //             this.runTimeout(milliseconds);
-    //         }
-    //     }, milliseconds);
-    // }
-
-    /**
      * Tenta executar a próxima instrução, caso haja exceção, exibir
      * diálogo com a mensagem do erro.
      */
@@ -265,18 +211,27 @@ export class NormaMono {
         }
     }
 
-    private jsonToRegVal(json: any): RegVal {
-        return Object.values(json).map(v => {
-            if (typeof v === 'number') {
-                return BigInt(v);
+    private jsonToRegVal(text: string): RegVal {
+        try {
+            const value: any = JSON.parse(text);
+            if (typeof value === 'number') {
+                return BigInt(value);
             }
-            else if (Array.isArray(v)) {
-                return v.map(this.jsonToRegVal);
+            else if (Array.isArray(value)) {
+                return value.map(BigInt);
             }
             else {
                 return ZERO;
             }
-        });
+        } catch (e) {
+            if (e instanceof SyntaxError) {
+                alert(e.message);
+            }
+            else {
+                throw e;
+            }
+            return ZERO;
+        }
     }
 
     private static buildRegisterNames(instructions: Inst[]): Set<Label> {
@@ -293,7 +248,7 @@ export class NormaMono {
                 case 'add':
                 case 'sub':
                 case 'zero':
-                    s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
+                s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
                     break;
                 default: {
                     throw new Error("Cannot have non primitive instructions " + inst.type);

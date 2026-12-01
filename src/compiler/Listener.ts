@@ -183,6 +183,7 @@ export class Listener extends NormaListener {
         // Cria programa mesmo que a main não tenha sido definida.  Isso é
         // um erro, porém será tratado em outra parte, antes de expandir as
         // macros.
+
         this.program = {
             main: this.main,
             macros: this.macros,
@@ -190,7 +191,14 @@ export class Listener extends NormaListener {
     };
 
     public getBlock(): Block {
-        const block: Block = { label: this.instructions[0].label, instructions: this.instructions }
+        let block: Block;
+        if (this.instructions.length > 0) {
+            block = { label: this.instructions[0].label, instructions: this.instructions }
+        }
+        else {
+            // Bloco vazio. 
+            block = { label: "<no-label>", instructions: this.instructions};
+        }
         this.instructions = [];
         this.instructionsPositions = [];
         return block;
@@ -246,7 +254,7 @@ export class Listener extends NormaListener {
                 // Erro, duas instruções com mesmo rótulo
                 const token = ctx.start;
                 if (token) {
-                    const message = `rótulo "${label} repetido`;
+                    const message = `rótulo "${label}" repetido`;
                     this.errors.push({ line: token.line, column: token.column, message: message });
                 }
             }

@@ -1,7 +1,5 @@
 import "ace-builds/ace-modules.d.ts";
-import * as ace from "ace-builds/src-noconflict/ace";
-import { Ace } from "ace-builds";
-import gruvbox from "ace-builds/src-noconflict/theme-gruvbox";
+import ace, { Ace } from "ace-builds";
 
 export { ace };
 
@@ -16,54 +14,73 @@ export function createEditor(htmlElementId: string): Ace.Editor {
 
         function CustomHighlightRules() {
             // Create a keyword mapper for fast lookups
-            const keywordMapper = this.createKeywordMapper({
-                "keyword": "do|if|then|else|goto|operation|test|zero|main|add|sub|inc|dec",
-                "constant.language": "true|false"
-            }, "identifier");
+            // const keywordMapper = this.createKeywordMapper({
+            //     "keyword": "do|operation|test|zero|main|add|sub|inc|dec",
+            //     "keyword.control": "if|then|else|goto",
+            //     "constant.language": "true|false"
+            // }, "identifier");
 
             this.$rules = {
-                "start": [{
-                    token: "comment",
-                    regex: "//.*$"
-                },
-                {
-                    token: "register-name",
-                    regex: "[A-Z][a-zA-Z0-9_$]*\\b"
-                },
-                {
-                    token: "entity.name.label",
-                    regex: "[a-z0-9_.][a-zA-Z0-9_.]*:",
-                    defaultToken: "label",
-                },
-                {
-                    token: "string",
-                    regex: '".*?"'
-                },
-                {
-                    token: "constant.numeric",
-                    regex: "\\b\\d+\\b"
-                },
-                {
-                    token: keywordMapper,
-                    regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\b"
-                },
-                // Multi-line comment state transition
-                {
-                    token: "comment",
-                    regex: "/\\*",
-                    next: "comment_block"
-                }
-                ],
-                "comment_block": [
+                "start": [
                     {
                         token: "comment",
-                        regex: "\\*/",
-                        next: "start"
+                        regex: "//.*$"
                     },
                     {
-                        defaultToken: "comment"
+                        token: "keyword",
+                        regex: "do|operation|test|main"
+                    },
+                    {
+                        token: "keyword.control",
+                        regex: "if|then|else|goto",
+                    },
+                    {
+                        token: "constant.language",
+                        regex: "true|false|zero|add|sub|inc|dec",
+                    },
+                    {
+                        token: "variable.language",
+                        regex: "[A-Z][a-zA-Z0-9_$]*\\b"
+                    },
+                    {
+                        token: "constant.character",
+                        regex: "[a-z0-9_.][a-zA-Z0-9_.]*\\s*:",
+                    },
+                    {
+                        token: "paren.lparen",
+                        regex: "\\(|\\{|\\["
+
+                    },
+                    {
+                        token: "paren.rparen",
+                        regex: "\\]|\\)|\\}",
+                    },
+                    {
+                        token: "keyword.operator",
+                        regex: "<-",
+                    },
+                    {
+                        token: "constant.numeric",
+                        regex: "\\b\\d+\\b"
+                    },
+                    {
+                        token: "entity.name.function",
+                        regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\s*(?=\\()",
+                    },
+                    {
+                        token: "identifier",
+                        regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\b"
+                    },
+                    {
+                        token: "string",
+                        regex: '".*?"'
+                    },
+                    {
+                        token: "comment",
+                        regex: "/\\*",
+                        next: "comment_block"
                     }
-                ]
+                ],
             };
         };
 
@@ -115,26 +132,26 @@ export function createEditor(htmlElementId: string): Ace.Editor {
 
                 var indent = this.$getIndent(doc.getLine(openBracePos.row));
                 doc.replace(new Range(row, 0, row, column - 1), indent);
-            };
-        }).call(Mode.prototype);
+        };
+    }).call(Mode.prototype);
 
-        exports.Mode = Mode;
-    });
+    exports.Mode = Mode;
+});
 
-    const editor: Ace.Editor = ace.edit(htmlElementId);
-    // editor.setTheme("ace/theme/monokai");
-    editor.setTheme(gruvbox);
-    editor.session.setMode("ace/mode/norma");
-    // editor.setShowPrintMargin(false);
-    editor.setOptions({
-        enableAutoIndent: true,
-        selectionStyle: "text",
-        highlightActiveLine: true,
-        highlightSelectedWord: true,
-        showPrintMargin: false,
-        fontSize: "18px",
-    });
+const editor: Ace.Editor = ace.edit(htmlElementId);
+// editor.setTheme("ace/theme/gruvbox");
+// editor.setTheme(gruvbox);
+editor.session.setMode("ace/mode/norma");
+// editor.setShowPrintMargin(false);
+editor.setOptions({
+    enableAutoIndent: true,
+    selectionStyle: "text",
+    highlightActiveLine: true,
+    highlightSelectedWord: true,
+    showPrintMargin: false,
+    fontSize: "18px",
+});
 
-    return editor;
+return editor;
 }
 

@@ -406,7 +406,6 @@ function matchedInsts(macro: Macro, insts: Inst[]): [Inst, Matches][] {
     if (insts.length == 0) {
         return [];
     }
-    console.log("Insts", insts);
     const res: [Inst, Matches][] = [];
     for (const inst of insts) {
         switch (inst.type) {
@@ -459,15 +458,18 @@ function combineMacro(macro: Macro, b: Block): Block {
     return { label: newLabel, instructions: newInstructions };
 }
 
-type ValidProgram = Program & { main: Block };
-export function expandMacros(prog: ValidProgram): Block {
-    const b = prog.main.block;
-    let monoBlock = b;
-    const macros = prog.macros;
-    for (let i = macros.length - 1; i >= 0; --i) {
-        monoBlock = combineMacro(macros[i], monoBlock);
+export function expandMacros(prog: Program): Block {
+    if (prog.main) {
+        let monoBlock = prog.main.block;
+        const macros = prog.macros;
+        for (let i = macros.length - 1; i >= 0; --i) {
+            monoBlock = combineMacro(macros[i], monoBlock);
+        }
+        return monoBlock;
     }
-    return monoBlock;
+    else {
+        return { label: '<no-label>', instructions: [] };
+    }
 }
 
 const identity = (x: any): any => x;

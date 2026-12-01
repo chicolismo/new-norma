@@ -1,156 +1,400 @@
-body,
-html {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-    font-family: Arial, sans-serif;
+/* Enable both color schemes on the document */
+:root {
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
 }
 
-code {
-    font-size: 18px;
+body {
+    /* Defaults to dark, or follows OS if you set "dark light" */
+    color-scheme: dark;
+
+    /* Dynamic Light / Dark Tokens: light-dark(lightValue, darkValue) */
+    --bg-app: light-dark(#f6f8fa, #0d1117);
+    --bg-surface: light-dark(#ffffff, #161b22);
+    --bg-elevated: light-dark(#f3f4f6, #21262d);
+    --bg-elevated-hover: light-dark(#e5e7eb, #30363d);
+    --border-color: light-dark(#d0d7de, #30363d);
+    --border-hover: light-dark(#8c959f, #8b949e);
+    --text-primary: light-dark(#1f2328, #e6edf3);
+    --text-secondary: light-dark(#656d76, #8b949e);
+
+    --title-start: light-dark(#0969da, #58a6ff);
+    --title-end: light-dark(#8250df, #a371f7);
+
+    --accent-blue: light-dark(#0969da, #2f81f7);
+    --accent-blue-hover: light-dark(#0550ae, #58a6ff);
+    --accent-blue-bg: light-dark(rgba(9, 105, 218, 0.1), rgba(47, 129, 247, 0.15));
+
+    --accent-green: light-dark(#1a7f37, #238636);
+    --accent-green-hover: light-dark(#116329, #2ea043);
+    --accent-red: light-dark(#cf222e, #da3633);
+    --accent-yellow: light-dark(#9a6700, #d29922);
+
+    /* Alerts & Registers */
+    --msg-error-bg: light-dark(#ffebe9, rgba(218, 54, 51, 0.12));
+    --msg-error-text: light-dark(#cf222e, #ffa198);
+    --msg-warn-bg: light-dark(#fff8c5, rgba(210, 153, 34, 0.12));
+    --msg-warn-text: light-dark(#9a6700, #e3b341);
+    --msg-success-bg: light-dark(#dafbe1, rgba(35, 134, 54, 0.14));
+    --msg-success-text: light-dark(#1a7f37, #7ee787);
+    --register-text: light-dark(#0969da, #79c0ff);
+    --stop-text: light-dark(#cf222e, #ff7b72);
+    --shadow-editor: light-dark(0 4px 14px rgba(31, 35, 40, 0.08), 0 4px 16px rgba(0, 0, 0, 0.35));
+
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Override color-scheme on body when light theme is active */
+body[data-theme="light"] {
+    color-scheme: light;
+}
+
+body[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Animated Pill Theme Toggle */
+button.theme-toggle {
+    padding: 3px;
+    border-radius: 999px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-color);
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+button.theme-toggle:hover {
+    border-color: var(--accent-blue);
+    background-color: var(--bg-elevated);
+}
+
+.theme-toggle-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 52px;
+    height: 24px;
+    padding: 0 5px;
+}
+
+.theme-toggle-thumb {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: var(--accent-blue);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Slide thumb to the right in Dark Mode */
+body[data-theme="dark"] .theme-toggle-thumb {
+    transform: translateX(28px);
+}
+
+/* Icons */
+.theme-toggle svg {
+    position: relative;
+    z-index: 1;
+    transition: color 0.2s ease, transform 0.3s ease;
+}
+
+.icon-sun {
+    color: #ffffff;
+}
+
+.icon-moon {
+    color: var(--text-secondary);
+}
+
+body[data-theme="dark"] .icon-sun {
+    color: var(--text-secondary);
+    transform: rotate(-45deg);
+}
+
+body[data-theme="dark"] .icon-moon {
+    color: #ffffff;
+    transform: rotate(0deg);
+}
+
+body[data-theme="light"] .icon-moon {
+    transform: rotate(45deg);
+}
+
+.hide {
+    display: none !important;
 }
 
 .container {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    max-width: 1600px;
+    margin: 0 auto;
 }
 
+/* Top Toolbar */
 .toolbar {
-    background-color: #333;
-    color: white;
-    padding: 10px;
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 10;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .toolbar h1 {
-    margin: 0;
-    font-size: 1.5em;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--title-start), var(--title-end));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-right: 0.5rem;
 }
 
 .buttons {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: auto;
 }
 
-.editor-container {
+.control-group {
     display: flex;
-    flex-grow: 1;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Buttons */
+button {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+button:hover {
+    background-color: var(--bg-elevated-hover);
+    border-color: var(--border-hover);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+button.ok-button {
+    background-color: var(--accent-green);
+    border-color: transparent;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+button.ok-button:hover {
+    background-color: var(--accent-green-hover);
+}
+
+button.action-button {
+    background-color: var(--accent-blue);
+    border-color: transparent;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+button.action-button:hover {
+    background-color: var(--accent-blue-hover);
+}
+
+/* Active state for Vim mode */
+#toggle-vim-mode:checked+#toggle-vim-mode-button {
+    background-color: var(--accent-blue-bg);
+    border-color: var(--accent-blue);
+    color: var(--accent-blue-hover);
+}
+
+#stop-program {
+    color: var(--stop-text);
+}
+
+#stop-program:hover {
+    background-color: var(--msg-error-bg);
+    border-color: var(--accent-red);
+}
+
+/* Inputs & Sliders inside Running Group */
+#running-group {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+input[type="text"] {
+    background-color: var(--bg-app);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    padding: 0.35rem 0.6rem;
+    width: 75px;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.2s ease;
+}
+
+input[type="text"]:focus {
+    border-color: var(--accent-blue);
+}
+
+input[type="range"] {
+    accent-color: var(--accent-blue);
+    cursor: pointer;
+    width: 110px;
+}
+
+#step-count-label {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    min-width: 55px;
+    display: inline-block;
+}
+
+/* Workspace Areas */
+main.editor-container,
+main.result-area {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    min-height: 0;
+}
+
+/* Ace Editor Containers */
+#editor,
+#result {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
     overflow: hidden;
+    box-shadow: var(--shadow-editor);
 }
 
-.editor {
-    flex-grow: 1;
-    /* width: 50%; */
-    width: auto;
-    height: 100%;
-    border-right: 1px solid #ddd;
-    box-sizing: border-box;
-}
-
-.messages {
-    flex-grow: 0;
-    background-color: #333;
-    width: 0;
-    height: 100%;
+/* Side Panels */
+.messages,
+.registers {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1rem;
     overflow-y: auto;
-    transition: width 0.2s ease-in-out;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.messages.visible {
-    padding: 10px;
-    width: 500px;
-}
-
+/* Message Alerts */
 .message {
-    margin-bottom: 10px;
-    padding: 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    border: 1px outset color-mix(in oklch, #f8d7da, black 20%);
-    user-select: none;
+    padding: 0.7rem 0.85rem;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    border-left: 3px solid transparent;
+    background-color: var(--bg-elevated);
 }
 
-.message:active {
-    padding: 10px;
-    padding-bottom: 9px;
-    padding-top: 11px;
-    border-radius: 4px;
-    cursor: pointer;
-    border: 1px inset color-mix(in oklch, #f8d7da, black 20%);
+.message.error {
+    background-color: var(--msg-error-bg);
+    border-left-color: var(--accent-red);
+    color: var(--msg-error-text);
 }
 
-.error {
-    background-color: #721c24;
-    color: #f8d7da;
+.message.warning {
+    background-color: var(--msg-warn-bg);
+    border-left-color: var(--accent-yellow);
+    color: var(--msg-warn-text);
 }
 
-.warning {
-    background-color: #fff3cd;
-    color: #856404;
+.message.success {
+    background-color: var(--msg-success-bg);
+    border-left-color: var(--accent-green);
+    color: var(--msg-success-text);
 }
 
-.success {
-    background-color: #d4edda;
-    color: #155724;
+/* Registers Display */
+.register {
+    background-color: var(--bg-app);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--register-text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Editor syntax */
+/* Responsive Layout */
+@media (max-width: 850px) {
+    body {
+        height: auto;
+        overflow: auto;
+    }
 
-.ace_editor .ace_label {
-    color: pink;
+    .container {
+        height: auto;
+    }
+
+    main.editor-container,
+    main.result-area {
+        grid-template-columns: 1fr;
+    }
+
+    #editor,
+    #result {
+        height: 55vh;
+    }
+}
+
+.ace_editor .ace_numeric {
+    color: red;
 }
 
 .ace_editor .ace_register-name {
-    color: red;
+    color: rgb(90% 45% 20%);
 }
 
 .noselection .ace_marker-layer .ace_selection {
     background: transparent;
-}
-
-.noselection .ace_cursor {
-    color: transparent;
-}
-
-/* Result Area */
-.result-area {
-    background-color: #333;
-    color: white;
-    display: flex;
-    flex-grow: 1;
-    overflow: hidden;
-}
-
-#result {
-    width: 70%;
-    height: 100%;
-    border-right: 1px solid #ddd;
-    box-sizing: border-box;
-    user-select: none;
-}
-
-#registers {
-    padding: 10px;
-    width: 30%;
-    min-width: 300px;
-}
-
-.hide {
-    display: none;
-}
-
-#toggle-vim-mode-button {
-    width: auto;
-    height: auto;
-    width: 48px;
-    height: 48px;
-    background: default;
-    border-radius: 4px;
-}
-
-#toggle-vim-mode:checked+#toggle-vim-mode-button {
-    background: lightgreen;
 }
