@@ -71,7 +71,7 @@ export class Listener extends NormaListener {
         const regArg = this.getRegArg(ctx.register());
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
-        const num = parseInt(ctx.Number().getText());
+        const num = BigInt(ctx.Number().getText());
         const constArg: ConstArg = { type: 'constArg', constant: BigInt(num) };
         const inst: Inst = {
             type: 'setNumber',
@@ -162,7 +162,7 @@ export class Listener extends NormaListener {
     public override exitAddRegister = (ctx: AddRegisterContext): void => {
         const label = this.getLabelText(ctx.label());
         const regArg: RegArg = this.getRegArg(ctx.register());
-        const num: number = parseInt(ctx.Number().getText());
+        const num = BigInt(ctx.Number().getText());
         const constArg: ConstArg = { type: "constArg", constant: BigInt(num) };
         const nextLabel: Label = this.getTargetText(ctx.target());
         const inst: Inst = { type: 'add', label: label, regArg: regArg, num: constArg, next: nextLabel };
@@ -172,7 +172,7 @@ export class Listener extends NormaListener {
     public override exitSubRegister = (ctx: SubRegisterContext): void => {
         const label = this.getLabelText(ctx.label());
         const reg = this.getRegArg(ctx.register());
-        const num: number = parseInt(ctx.Number().getText());
+        const num = BigInt(ctx.Number().getText());
         const constArg: ConstArg = { type: "constArg", constant: BigInt(num) };
         const nextLabel: Label = this.getTargetText(ctx.target());
         const inst: Inst = { type: 'sub', label: label, regArg: reg, num: constArg, next: nextLabel };
@@ -183,7 +183,6 @@ export class Listener extends NormaListener {
         // Cria programa mesmo que a main não tenha sido definida.  Isso é
         // um erro, porém será tratado em outra parte, antes de expandir as
         // macros.
-
         this.program = {
             main: this.main,
             macros: this.macros,
@@ -191,14 +190,7 @@ export class Listener extends NormaListener {
     };
 
     public getBlock(): Block {
-        let block: Block;
-        if (this.instructions.length > 0) {
-            block = { label: this.instructions[0].label, instructions: this.instructions }
-        }
-        else {
-            // Bloco vazio. 
-            block = { label: "<no-label>", instructions: this.instructions};
-        }
+        const block: Block = { label: this.instructions[0].label, instructions: this.instructions }
         this.instructions = [];
         this.instructionsPositions = [];
         return block;
@@ -254,7 +246,7 @@ export class Listener extends NormaListener {
                 // Erro, duas instruções com mesmo rótulo
                 const token = ctx.start;
                 if (token) {
-                    const message = `rótulo "${label}" repetido`;
+                    const message = `rótulo "${label} repetido`;
                     this.errors.push({ line: token.line, column: token.column, message: message });
                 }
             }
@@ -387,7 +379,7 @@ export class Listener extends NormaListener {
         for (const lv of ctx.arrayLiteralValue()) {
             const n = lv.Number();
             if (n !== null) {
-                array.push(BigInt(parseInt(n.getText())) as RegVal);
+                array.push(BigInt(n.getText()) as RegVal);
             }
             else {
                 const ns = lv.arrayLiteral();

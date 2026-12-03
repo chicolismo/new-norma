@@ -46,8 +46,27 @@ export class NormaMono {
     }
 
     public setX(text: string): void {
-        const value: RegVal = this.jsonToRegVal(text);
-        this.memory.set('X', value);
+        let value = NormaMono.parseInput(text);
+        console.log(value);
+        if (NormaMono.isRegValue(value)) {
+            this.memory.set('X', value);
+        }
+        else {
+            alert("Valor inválido");
+            // this.memory.set('X', ZERO);
+        }
+    }
+
+    private static isRegValue(n: any): boolean {
+        if (typeof n === 'bigint') {
+            return true;
+        }
+        else if (Array.isArray(n)) {
+            return n.every(x => NormaMono.isRegValue(x));
+        }
+        else {
+            return false;
+        }
     }
 
     public reset(): void {
@@ -214,7 +233,7 @@ export class NormaMono {
     private jsonToRegVal(text: string): RegVal {
         try {
             const value: any = JSON.parse(text);
-            if (typeof value === 'number') {
+            if (typeof value === 'string') {
                 return BigInt(value);
             }
             else if (Array.isArray(value)) {
@@ -257,9 +276,38 @@ export class NormaMono {
         }
         return s;
     }
+
+    private static parseInput(text: string): any {
+        return parseWithBigInt(text, isBigNumber);
+    }
 }
 
-export class ValueError extends Error {
+function isBigNumber(num: string | number): boolean {
+    return !Number.isSafeInteger(+num);
+}
+
+type BigNumChecker = typeof isBigNumber;
+
+function enquoteBigNumber(jsonString: string, bigNumChecker: BigNumChecker): string {
+    return jsonString
+    .replaceAll(
+        /([:\s\[,]*)(\d+)([\s,\]]*)/g,
+        (matchingSubstr, prefix, bigNum, suffix) =>
+        bigNumChecker(bigNum)
+            ? `${prefix}"${bigNum}"${suffix}`
+            : matchingSubstr
+    );
+}
+
+function parseWithBigInt(jsonString: string, bigNumChecker: BigNumChecker) {
+    return JSON.parse(
+        enquoteBigNumber(jsonString, bigNumChecker),
+        (_, value) => !isNaN(value) && bigNumChecker(value) || (typeof value === 'number') ?
+            BigInt(value) : value
+    );
+}
+
+export class IndexingZeroError extends Error {
 }
 
 function isZero(x: RegVal): boolean {
@@ -361,7 +409,7 @@ function indicesToArray(xs: RegVal, indices: Index[], i: number = 0): RegVal {
         if (xs === ZERO) {
             const errorMessage = "Zero cannot be converted to a vector";
             // showErrorDialog(errorMessage);
-            throw new ValueError(errorMessage);
+            throw new IndexingZeroError(errorMessage);
         }
 
         if (!Array.isArray(xs)) {
