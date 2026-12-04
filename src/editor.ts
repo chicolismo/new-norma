@@ -29,23 +29,27 @@ export function createEditor(htmlElementId: string): Ace.Editor {
                     },
                     {
                         token: "keyword",
-                        regex: "do|operation|test|main"
+                        regex: "\\b(do|operation|test|main)\\b"
                     },
                     {
                         token: "keyword.control",
-                        regex: "if|then|else|goto",
+                        regex: "\\b(if|then|else|goto)\\b",
                     },
                     {
                         token: "constant.language",
-                        regex: "true|false|zero|add|sub|inc|dec",
+                        regex: "\\b(true|false|zero|add|sub|inc|dec)\\b",
+                    },
+                    {
+                        token: "entity.name.function",
+                        regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\??\\s*(?=\\()",
                     },
                     {
                         token: "variable.language",
-                        regex: "[A-Z][a-zA-Z0-9_$]*\\b"
+                        regex: "\\b[A-Z][a-zA-Z0-9_$]*\\b"
                     },
                     {
                         token: "constant.character",
-                        regex: "[a-z0-9_.][a-zA-Z0-9_.]*\\s*:",
+                        regex: "\\b[a-z0-9][-_a-zA-Z0-9.]*\\??\\s*:?\\b",
                     },
                     {
                         token: "paren.lparen",
@@ -65,12 +69,8 @@ export function createEditor(htmlElementId: string): Ace.Editor {
                         regex: "\\b\\d+\\b"
                     },
                     {
-                        token: "entity.name.function",
-                        regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\s*(?=\\()",
-                    },
-                    {
                         token: "identifier",
-                        regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\b"
+                        regex: "[a-zA-Z_$][a-zA-Z0-9_$]*\\??\\b"
                     },
                     {
                         token: "string",

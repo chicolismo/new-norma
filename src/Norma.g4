@@ -38,7 +38,7 @@ params: (paramName (Comma paramName)*)?;
 
 paramName: registerName;
 
-label: Id | Number;
+label: Id;
 
 registerName: Register;
 
@@ -78,8 +78,8 @@ LBracket: '[';
 RBracket: ']';
 Comma: ',';
 Colon: ':';
-Register: [\p{UpperCase}]+[-_\p{Alphabetic}\p{Number}]*;
-Id: [\p{LowerCase}]+[\p{Alphabetic}\p{Number}_?-]*;
+Register: [A-Z]+[-_a-zA-Z0-9]*;
+Id: [a-z0-9]+[-_a-zA-Z0-9]*'?'?;
 Number: [0-9]+;
 Comment: '//' ~[\r\n]* -> channel(HIDDEN);
 WhiteSpace: [ \t\r\n]+ -> skip;

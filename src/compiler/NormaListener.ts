@@ -327,9 +327,9 @@ export class NormaListener implements ParseTreeListener {
      */
     exitTarget?: (ctx: TargetContext) => void;
 
-    visitTerminal(_node: TerminalNode): void {}
-    visitErrorNode(_node: ErrorNode): void {}
-    enterEveryRule(_node: ParserRuleContext): void {}
-    exitEveryRule(_node: ParserRuleContext): void {}
+    visitTerminal(node: TerminalNode): void {}
+    visitErrorNode(node: ErrorNode): void {}
+    enterEveryRule(node: ParserRuleContext): void {}
+    exitEveryRule(node: ParserRuleContext): void {}
 }
 

@@ -22,7 +22,8 @@ import type { Program } from "./compiler/Ast";
 export { ace };
 
 function main() {
-    const testProgram = `operation clear(R1) {
+    const testProgram = `
+operation clear(R1) {
     1: if zero R1 then goto return else goto 2
     2: do dec R1 goto 1
 }
@@ -242,16 +243,20 @@ main {
 
             stepCountRange.oninput = () => {
                 stepCountLabel.innerText = stepCountRange.value;
+                n = parseInt(stepCountRange.value);
             }
 
-            stepCountRange.onchange = (): void => {
-                const value: number = parseInt(stepCountRange.value);
-                n = value;
-            };
-
             runProgramButton.onclick = () => {
+                if (isRunning) {
+                    return;
+                }
                 isRunning = true;
-                runTimeout(0);
+                if (n === 1) {
+                    runTimeout(100);
+                }
+                else {
+                    runTimeout(0);
+                }
             };
 
             stopProgramButton.onclick = () => isRunning = false;
