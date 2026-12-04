@@ -1,7 +1,8 @@
 import "ace-builds/ace-modules.d.ts";
-import ace, { Ace } from "ace-builds";
+import { Ace } from "ace-builds";
+import * as ace from "ace-builds/src-noconflict/ace";
 
-export { ace };
+export { ace, Ace };
 
 /**@type {Ace} */
 

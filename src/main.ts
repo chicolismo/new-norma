@@ -1,9 +1,12 @@
-import "ace-builds";
-import 'ace-builds/esm-resolver';
+// import 'ace-builds/esm-resolver';
+import { ace, Ace } from "./editor";
 import "ace-builds/src-noconflict/ext-searchbox";
+import "ace-builds/src-noconflict/theme-cloud_editor_dark";
+import "ace-builds/src-noconflict/keybinding-vim";
+// import "ace-builds/src-noconflict/theme-gruvbox";
+import "ace-builds/src-noconflict/theme-textmate";
 import "./editor";
 import { instToString } from "./compiler/Utils";
-import { Ace } from "ace-builds";
 import './style.css';
 import { openFileDialog, saveFileDialog } from "./filedialogs";
 import { createEditor } from "./editor";
@@ -15,6 +18,8 @@ import { NormaMono, type RegVal } from './compiler/NormaMono';
 import { ErrorListener, type ParserError } from "./compiler/ErrorListener";
 import { expandMacros } from "./compiler/MacroExpansion";
 import type { Program } from "./compiler/Ast";
+
+export { ace };
 
 function main() {
     const testProgram = `operation clear(R1) {
@@ -76,8 +81,8 @@ main {
 }`;
     const editor = createEditor("editor");
     editor.setOptions({ scrollPastEnd: 1 });
-    let selectedTheme = "gruvbox";
-    setTheme(selectedTheme);
+    let selectedTheme = "cloud_editor_dark";
+    // setTheme(selectedTheme);
     // editor.setValue(testProgram);
     // editor.clearSelection();
     editor.focus();
