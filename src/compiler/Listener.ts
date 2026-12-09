@@ -207,7 +207,7 @@ export class Listener extends NormaListener {
     }
 
     private getLabelText(label: LabelContext): Label {
-        return label.Id()!.getText(); // || label.Number()!.getText();
+        return label.Id()?.getText() || label.Number()!.getText();
     }
 
     private addMacro(macro: Macro, ctx: ParserRuleContext): void {

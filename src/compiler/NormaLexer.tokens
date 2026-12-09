@@ -1,4 +1,4 @@
-T__0=1
+Arrow=1
 Do=2
 Goto=3
 If=4
@@ -23,8 +23,8 @@ RBracket=22
 Comma=23
 Colon=24
 Register=25
-Id=26
-Number=27
+Number=26
+Id=27
 Comment=28
 WhiteSpace=29
 '<-'=1

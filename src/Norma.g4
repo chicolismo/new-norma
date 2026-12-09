@@ -21,12 +21,12 @@ instruction
     | label Colon Do Sub register Number Goto target                         # subRegister
     | label Colon Do Id LParen args RParen Goto target                       # callCommand
     | label Colon If Id LParen args RParen Then Goto target Else Goto target # callTest
-    | label Colon Do register '<-' register Goto target                      # setRegister
-    | label Colon Do register '<-' Number Goto target                        # setNumber
-    | label Colon Do register '<-' arrayLiteral Goto target                  # setArray
+    | label Colon Do register Arrow register Goto target                      # setRegister
+    | label Colon Do register Arrow Number Goto target                        # setNumber
+    | label Colon Do register Arrow arrayLiteral Goto target                  # setArray
     ;
 
-arrayLiteral: '[' (arrayLiteralValue (Comma arrayLiteralValue)*)? ']';
+arrayLiteral: LBracket (arrayLiteralValue (Comma arrayLiteralValue)*)? RBracket;
 
 arrayLiteralValue: Number | arrayLiteral;
 
@@ -38,12 +38,12 @@ params: (paramName (Comma paramName)*)?;
 
 paramName: registerName;
 
-label: Id;
+label: Id | Number;
 
 registerName: Register;
 
 register
-    : registerName ('[' indexing ']')*
+    : registerName (LBracket indexing RBracket)*
     ;
 
 indexing
@@ -55,6 +55,7 @@ target: label | True | False;
 
 // Tokens
 
+Arrow: '<-';
 Do: 'do';
 Goto: 'goto';
 If: 'if';
@@ -79,7 +80,7 @@ RBracket: ']';
 Comma: ',';
 Colon: ':';
 Register: [A-Z]+[-_a-zA-Z0-9]*;
-Id: [a-z0-9]+[-_a-zA-Z0-9]*'?'?;
 Number: [0-9]+;
+Id: [a-z_0-9]+[-_a-zA-Z0-9]*'?'?;
 Comment: '//' ~[\r\n]* -> channel(HIDDEN);
 WhiteSpace: [ \t\r\n]+ -> skip;
