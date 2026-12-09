@@ -202,9 +202,31 @@ function mapRegs(f: (reg: RegArg) => RegArg, list: Inst[]): Inst[] {
                 instructions.push(newInst);
                 break;
             }
+            case 'setRegisterLen': {
+                const newInst: Inst = {
+                    type: 'setRegisterLen',
+                    label: inst.label,
+                    regArg: f(inst.regArg),
+                    value: f(inst.value),
+                    next: inst.next,
+                }
+                instructions.push(newInst);
+                break;
+            }
             case 'setArray': {
                 const newInst: Inst = {
                     type: 'setArray',
+                    label: inst.label,
+                    regArg: f(inst.regArg),
+                    value: clone(inst.value),
+                    next: inst.next,
+                }
+                instructions.push(newInst);
+                break;
+            }
+            case 'setArrayLen': {
+                const newInst: Inst = {
+                    type: 'setArrayLen',
                     label: inst.label,
                     regArg: f(inst.regArg),
                     value: clone(inst.value),

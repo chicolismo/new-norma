@@ -164,8 +164,7 @@ export class NormaMono {
             throw new LengthOfZeroError(`Valor '${val}' não tem tamanho`);
         }
         if (Array.isArray(val)) {
-            const len = val.map(x => regToNat(x)).length;
-            return BigInt(len)
+            return BigInt(val.length);
         }
         else {
             return BigInt(factors(val).length);

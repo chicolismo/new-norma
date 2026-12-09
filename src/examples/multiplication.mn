@@ -1,0 +1,27 @@
+operation mul(X, Y, R) {
+    1: do LenX <- # X goto 2
+    2: do LenY <- # Y goto 3
+    3: do MulTemp <- X goto 4
+    4: do MulRes <- Y goto doX
+    doX: if zero LenX then goto doY else goto 5
+    5: if zero MulTemp[LenX] then goto 8 else goto 6
+    6: do dec MulTemp[LenX] goto 7
+    7: do inc MulRes[LenX] goto 8
+    8: do dec LenX goto 9
+    9: do dec LenY goto doX
+    doY: if zero LenY then goto last else goto 10
+    10: if zero MulTemp[LenX] then goto last else goto 11
+    11: do dec MulTemp[LenX] goto 12
+    12: do inc MulRes[LenX] goto 13
+    13: do dec LenX goto doY
+    last: do R <- MulRes goto end
+}
+
+main {
+    1: do X <- 20 goto 2
+    2: do Y <- 100 goto 3
+    3: do mul(X, Y, R) goto convert
+    convert: do inc R goto next
+    next: do dec R goto end
+}
+// 230490
