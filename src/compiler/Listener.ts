@@ -1,7 +1,7 @@
 // Imports {{{
 import type { RegVal } from "./NormaMono";
 import type { Block, Inst, Macro, Program, Label, Main, RegArg, ConstArg, RegParam, Indexing, ArrayArg, } from "./Ast";
-import type { ArgsContext, DefMainContext, DefOperationContext, DefTestContext } from "./NormaParser";
+import type { ArgsContext, DefMainContext, DefOperationContext, DefTestContext, SetArrayLenContext, SetRegisterLenContext } from "./NormaParser";
 import { NormaListener } from "./NormaListener";
 import {
     AddRegisterContext, ArrayLiteralContext, CallCommandContext, CallTestContext, DecRegisterContext, DefinitionsContext,
@@ -22,9 +22,24 @@ export class Listener extends NormaListener {
     private instructionsPositions: [number, number][] = [];
     public errors: ParserError[] = [];
 
-    public override exitDefMain = (_: DefMainContext): void => {
-        this.hasMain = true;
-        this.main = { block: this.getBlock() };
+    public override exitDefMain = (ctx: DefMainContext): void => {
+        if (this.instructions.length === 0) {
+            const token = ctx.start;
+            if (token) {
+                this.errors.push({
+                    line: token.line,
+                    column: token.column,
+                    message: "A 'main' não pode ser vazia"
+                })
+            }
+            this.hasMain = false;
+            this.main = undefined;
+            // this.main = { block: this.getBlock() };
+        }
+        else {
+            this.hasMain = false;
+            this.main = { block: this.getBlock() };
+        }
     };
 
     public override exitDefOperation = (ctx: DefOperationContext): void => {
@@ -67,6 +82,18 @@ export class Listener extends NormaListener {
         //this.instructions.push(inst);
     };
 
+    public override exitSetRegisterLen = (ctx: SetRegisterLenContext): void => { 
+        const registers = ctx.register();
+        const label = this.getLabelText(ctx.label());
+        const nextLabel = this.getTargetText(ctx.target());
+        const regArg = this.getRegArg(registers[0]);
+        const value = this.getRegArg(registers[1]);
+        const inst: Inst = {
+            type: 'setRegisterLen', label: label, regArg: regArg, value: value, next: nextLabel
+        };
+        this.pushInstruction(inst, ctx);
+    }
+
     public override exitSetNumber = (ctx: SetNumberContext): void => {
         const regArg = this.getRegArg(ctx.register());
         const label = this.getLabelText(ctx.label());
@@ -99,6 +126,22 @@ export class Listener extends NormaListener {
         };
         this.pushInstruction(inst, ctx);
         // this.instructions.push(inst);
+    };
+
+    public override exitSetArrayLen = (ctx: SetArrayLenContext): void => {
+        const regArg = this.getRegArg(ctx.register());
+        const label = this.getLabelText(ctx.label());
+        const nextLabel = this.getTargetText(ctx.target());
+        const arrayValue: RegVal[] = this.getArrayArg(ctx.arrayLiteral());
+        const arrayArg: ArrayArg = { type: 'arrayArg', constant: arrayValue };
+        const inst: Inst = {
+            type: 'setArrayLen',
+            label: label,
+            regArg: regArg,
+            value: arrayArg,
+            next: nextLabel,
+        };
+        this.pushInstruction(inst, ctx);
     };
 
     public override exitCallCommand = (ctx: CallCommandContext): void => {

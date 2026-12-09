@@ -18,6 +18,8 @@ import { CallTestContext } from "./NormaParser.js";
 import { SetRegisterContext } from "./NormaParser.js";
 import { SetNumberContext } from "./NormaParser.js";
 import { SetArrayContext } from "./NormaParser.js";
+import { SetRegisterLenContext } from "./NormaParser.js";
+import { SetArrayLenContext } from "./NormaParser.js";
 import { ArrayLiteralContext } from "./NormaParser.js";
 import { ArrayLiteralValueContext } from "./NormaParser.js";
 import { ArgsContext } from "./NormaParser.js";
@@ -217,6 +219,30 @@ export class NormaListener implements ParseTreeListener {
      */
     exitSetArray?: (ctx: SetArrayContext) => void;
     /**
+     * Enter a parse tree produced by the `setRegisterLen`
+     * labeled alternative in `NormaParser.instruction`.
+     * @param ctx the parse tree
+     */
+    enterSetRegisterLen?: (ctx: SetRegisterLenContext) => void;
+    /**
+     * Exit a parse tree produced by the `setRegisterLen`
+     * labeled alternative in `NormaParser.instruction`.
+     * @param ctx the parse tree
+     */
+    exitSetRegisterLen?: (ctx: SetRegisterLenContext) => void;
+    /**
+     * Enter a parse tree produced by the `setArrayLen`
+     * labeled alternative in `NormaParser.instruction`.
+     * @param ctx the parse tree
+     */
+    enterSetArrayLen?: (ctx: SetArrayLenContext) => void;
+    /**
+     * Exit a parse tree produced by the `setArrayLen`
+     * labeled alternative in `NormaParser.instruction`.
+     * @param ctx the parse tree
+     */
+    exitSetArrayLen?: (ctx: SetArrayLenContext) => void;
+    /**
      * Enter a parse tree produced by `NormaParser.arrayLiteral`.
      * @param ctx the parse tree
      */
@@ -327,9 +353,9 @@ export class NormaListener implements ParseTreeListener {
      */
     exitTarget?: (ctx: TargetContext) => void;
 
-    visitTerminal(node: TerminalNode): void {}
-    visitErrorNode(node: ErrorNode): void {}
-    enterEveryRule(node: ParserRuleContext): void {}
-    exitEveryRule(node: ParserRuleContext): void {}
+    visitTerminal(_node: TerminalNode): void {}
+    visitErrorNode(_node: ErrorNode): void {}
+    enterEveryRule(_node: ParserRuleContext): void {}
+    exitEveryRule(_node: ParserRuleContext): void {}
 }
 

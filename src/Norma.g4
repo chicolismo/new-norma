@@ -21,9 +21,11 @@ instruction
     | label Colon Do Sub register Number Goto target                         # subRegister
     | label Colon Do Id LParen args RParen Goto target                       # callCommand
     | label Colon If Id LParen args RParen Then Goto target Else Goto target # callTest
-    | label Colon Do register Arrow register Goto target                      # setRegister
-    | label Colon Do register Arrow Number Goto target                        # setNumber
-    | label Colon Do register Arrow arrayLiteral Goto target                  # setArray
+    | label Colon Do register Arrow register Goto target                     # setRegister
+    | label Colon Do register Arrow Number Goto target                       # setNumber
+    | label Colon Do register Arrow arrayLiteral Goto target                 # setArray
+    | label Colon Do register Arrow Len register Goto target                 # setRegisterLen
+    | label Colon Do register Arrow Len arrayLiteral Goto target             # setArrayLen
     ;
 
 arrayLiteral: LBracket (arrayLiteralValue (Comma arrayLiteralValue)*)? RBracket;
@@ -55,6 +57,7 @@ target: label | True | False;
 
 // Tokens
 
+Len: '#';
 Arrow: '<-';
 Do: 'do';
 Goto: 'goto';

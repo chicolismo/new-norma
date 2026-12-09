@@ -159,6 +159,19 @@ export class NormaMono {
         }
     }
 
+    private getLength(val: RegVal): Nat {
+        if (val === ZERO) {
+            throw new LengthOfZeroError(`Valor '${val}' não tem tamanho`);
+        }
+        if (Array.isArray(val)) {
+            const len = val.map(x => regToNat(x)).length;
+            return BigInt(len)
+        }
+        else {
+            return BigInt(factors(val).length);
+        }
+    }
+
     public executeNextInstruction(): void {
         const inst = this.instructionMap.get(this.nextLabel);
 
@@ -169,6 +182,14 @@ export class NormaMono {
                     this.nextLabel = inst.next;
                     break;
                 }
+                case 'setRegisterLen': {
+                    const value = this.memory.get(inst.value.registerName) ?? 0n;
+                    const length = this.getLength(value);
+                    const constArg: ConstArg = { type: 'constArg', constant: length };
+                    this.setNumber(inst.regArg, constArg);
+                    this.nextLabel = inst.next;
+                    break;
+                }
                 case 'setNumber': {
                     this.setNumber(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
@@ -176,6 +197,13 @@ export class NormaMono {
                 }
                 case 'setArray': {
                     this.setArray(inst.regArg, inst.value);
+                    this.nextLabel = inst.next;
+                    break;
+                }
+                case 'setArrayLen': {
+                    const length = this.getLength(inst.value.constant);
+                    const constArg: ConstArg = { type: 'constArg', constant: length };
+                    this.setNumber(inst.regArg, constArg);
                     this.nextLabel = inst.next;
                     break;
                 }
@@ -260,14 +288,16 @@ export class NormaMono {
         for (const inst of instructions) {
             switch (inst.type) {
                 case 'setRegister':
+                case 'setRegisterLen':
                 case 'setNumber':
                 case 'setArray':
+                case 'setArrayLen':
                 case 'inc':
                 case 'dec':
                 case 'add':
                 case 'sub':
                 case 'zero':
-                s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
+                    s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
                     break;
                 default: {
                     throw new Error("Cannot have non primitive instructions " + inst.type);
@@ -290,13 +320,13 @@ type BigNumChecker = typeof isBigNumber;
 
 function enquoteBigNumber(jsonString: string, bigNumChecker: BigNumChecker): string {
     return jsonString
-    .replaceAll(
-        /([:\s\[,]*)(\d+)([\s,\]]*)/g,
-        (matchingSubstr, prefix, bigNum, suffix) =>
-        bigNumChecker(bigNum)
-            ? `${prefix}"${bigNum}"${suffix}`
-            : matchingSubstr
-    );
+        .replaceAll(
+            /([:\s\[,]*)(\d+)([\s,\]]*)/g,
+            (matchingSubstr, prefix, bigNum, suffix) =>
+                bigNumChecker(bigNum)
+                    ? `${prefix}"${bigNum}"${suffix}`
+                    : matchingSubstr
+        );
 }
 
 function parseWithBigInt(jsonString: string, bigNumChecker: BigNumChecker) {
@@ -308,6 +338,9 @@ function parseWithBigInt(jsonString: string, bigNumChecker: BigNumChecker) {
 }
 
 export class IndexingZeroError extends Error {
+}
+
+export class LengthOfZeroError extends Error {
 }
 
 function isZero(x: RegVal): boolean {
