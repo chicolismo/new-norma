@@ -1,27 +1,48 @@
+test isLess?(X, Y) {
+    1: do G1 <- X goto 2
+    2: do G2 <- Y goto 3
+    
+    3: if zero G1 then goto 4 else goto 5
+    4: if zero G2 then goto false else goto true
+    5: do dec G1 goto 6
+    6: do dec G2 goto 3
+}
+
+operation sum(X, Y, R) {
+    1: do Sum1 <- X goto 2
+    2: do R <- Y goto 3
+    3: if zero Sum1 then goto end else goto 4
+    4: do dec Sum1 goto 5
+    5: do inc R goto 3
+}
+
 operation mul(X, Y, R) {
-    1: do LenX <- # X goto 2
-    2: do LenY <- # Y goto 3
-    3: do MulTemp <- X goto 4
-    4: do MulRes <- Y goto doX
-    doX: if zero LenX then goto doY else goto 5
-    5: if zero MulTemp[LenX] then goto 8 else goto 6
-    6: do dec MulTemp[LenX] goto 7
-    7: do inc MulRes[LenX] goto 8
-    8: do dec LenX goto 9
-    9: do dec LenY goto doX
-    doY: if zero LenY then goto last else goto 10
-    10: if zero MulTemp[LenX] then goto last else goto 11
-    11: do dec MulTemp[LenX] goto 12
-    12: do inc MulRes[LenX] goto 13
-    13: do dec LenX goto doY
-    last: do R <- MulRes goto end
+    0: if zero X then goto 0-1 else goto 0-2
+    0-1: do R <- 0 goto end
+    0-2: if zero Y then goto 0-1 else goto 0-3
+    0-3: do R <- [] goto 1
+    
+    1: do LenX <- #X goto 2
+    2: do LenY <- #Y goto sort
+    sort: if isLess?(LenX, LenY) then goto setLenY else goto setLenX
+    
+    setLenY: do Len <- LenY goto loop
+    setLenX: do Len <- LenX goto loop
+    
+    loop: if zero Len then goto last else goto 8
+    8: do sum(X[Len], Y[Len], Res) goto 9
+    9: do R[Len] <- Res goto 10
+    10: do dec Len goto loop
+    // Tem que somar o índice zero também
+    last:  do sum(X[Len], Y[Len], Res) goto 11
+    11: do R[Len] <- Res goto end
 }
 
 main {
-    1: do X <- 20 goto 2
-    2: do Y <- 100 goto 3
-    3: do mul(X, Y, R) goto convert
-    convert: do inc R goto next
-    next: do dec R goto end
+    1: do A <- X[0] goto 2
+    2: do B <- X[1] goto 3
+    3: do mul(A, B, Y) goto 4
+    4: do inc Y goto 5
+    5: do dec Y goto end
 }
 // 230490

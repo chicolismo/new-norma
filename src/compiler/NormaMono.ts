@@ -129,6 +129,14 @@ export class NormaMono {
         this.memory.set(dst.registerName, newValue);
     }
 
+    private setRegisterLen(dst: RegArg, src: RegArg): void {
+        const srcValue = this.memory.get(src.registerName) ?? 0n;
+        const [v, _] = regGet(srcValue, this.getIndices(src));
+        const dstValue = this.memory.get(dst.registerName) ?? 0n;
+        const newValue = regSet(dstValue, this.getIndices(dst), _ => this.getLength(v));
+        this.memory.set(dst.registerName, newValue);
+    }
+
     private setNumber(reg: RegArg, value: ConstArg): void {
         const dstValue = this.memory.get(reg.registerName) ?? 0n;
         const newValue = regSet(dstValue, this.getIndices(reg), _ => value.constant);
@@ -138,6 +146,12 @@ export class NormaMono {
     private setArray(reg: RegArg, value: ArrayArg): void {
         const dstValue = this.memory.get(reg.registerName) ?? 0n;
         const newValue = regSet(dstValue, this.getIndices(reg), _ => value.constant);
+        this.memory.set(reg.registerName, newValue);
+    }
+
+    private setArrayLen(reg: RegArg, value: ArrayArg): void {
+        const dstValue = this.memory.get(reg.registerName) ?? 0n;
+        const newValue = regSet(dstValue, this.getIndices(reg), _ => this.getLength(value.constant));
         this.memory.set(reg.registerName, newValue);
     }
 
@@ -182,10 +196,7 @@ export class NormaMono {
                     break;
                 }
                 case 'setRegisterLen': {
-                    const value = this.memory.get(inst.value.registerName) ?? 0n;
-                    const length = this.getLength(value);
-                    const constArg: ConstArg = { type: 'constArg', constant: length };
-                    this.setNumber(inst.regArg, constArg);
+                    this.setRegisterLen(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
@@ -200,9 +211,7 @@ export class NormaMono {
                     break;
                 }
                 case 'setArrayLen': {
-                    const length = this.getLength(inst.value.constant);
-                    const constArg: ConstArg = { type: 'constArg', constant: length };
-                    this.setNumber(inst.regArg, constArg);
+                    this.setArrayLen(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
