@@ -10,8 +10,7 @@ defMain: Main block;
 defTest: Test Id LParen params RParen block;
 defOperation: Operation Id LParen params RParen block;
 
-
-block: LBrace instruction* RBrace;  // Permite um bloco vazio.
+block: LBrace instruction* RBrace; // Permite um bloco vazio.
 
 instruction
     : label Colon If Zero register Then Goto target Else Goto target         # ifZero
@@ -21,12 +20,13 @@ instruction
     | label Colon Do Sub register Number Goto target                         # subRegister
     | label Colon Do Id LParen args RParen Goto target                       # callCommand
     | label Colon If Id LParen args RParen Then Goto target Else Goto target # callTest
-    | label Colon Do register '<-' register Goto target                      # setRegister
-    | label Colon Do register '<-' Number Goto target                        # setNumber
-    | label Colon Do register '<-' arrayLiteral Goto target                  # setArray
-    ;
+    | label Colon Do register Arrow register Goto target                     # setRegister
+    | label Colon Do register Arrow Number Goto target                       # setNumber
+    | label Colon Do register Arrow arrayLiteral Goto target                 # setArray
+    | label Colon Do register Arrow Len register Goto target                 # setRegisterLen
+    | label Colon Do register Arrow Len arrayLiteral Goto target             # setArrayLen;
 
-arrayLiteral: '[' (arrayLiteralValue (Comma arrayLiteralValue)*)? ']';
+arrayLiteral: LBracket (arrayLiteralValue (Comma arrayLiteralValue)*)? RBracket;
 
 arrayLiteralValue: Number | arrayLiteral;
 
@@ -42,19 +42,16 @@ label: Id | Number;
 
 registerName: Register;
 
-register
-    : registerName ('[' indexing ']')*
-    ;
+register: registerName (LBracket indexing RBracket)*;
 
-indexing
-    : Number
-    | register
-    ;
+indexing: Number | register;
 
 target: label | True | False;
 
 // Tokens
 
+Len: '#';
+Arrow: '<-';
 Do: 'do';
 Goto: 'goto';
 If: 'if';
@@ -78,8 +75,8 @@ LBracket: '[';
 RBracket: ']';
 Comma: ',';
 Colon: ':';
-Register: [\p{UpperCase}]+[-_\p{Alphabetic}\p{Number}]*;
-Id: [\p{LowerCase}]+[\p{Alphabetic}\p{Number}_?-]*;
+Register: [A-Z]+ [-_a-zA-Z0-9]*;
 Number: [0-9]+;
+Id: [a-z_0-9]+ [-_a-zA-Z0-9]* '?'?;
 Comment: '//' ~[\r\n]* -> channel(HIDDEN);
 WhiteSpace: [ \t\r\n]+ -> skip;

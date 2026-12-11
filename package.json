@@ -10,12 +10,12 @@
         "preview": "vite preview"
     },
     "devDependencies": {
+        "antlr-ng": "^1.0.10",
         "typescript": "~7.0.2",
         "vite": "^8.4.0",
         "vitest": "^5.1.2"
     },
     "dependencies": {
-        "ace-builds": "^1.45.2",
-        "antlr-ng": "^1.0.10"
+        "ace-builds": "^1.45.2"
     }
 }
