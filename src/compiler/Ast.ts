@@ -12,8 +12,10 @@ export type Arg = RegArg | ConstArg | ArrayArg;
 export type RegParam = { type: "regParam", registerName: RegisterName };
 export type Inst =
     { type: 'setRegister', label: Label, regArg: RegArg, value: RegArg, next: Label } |
+    { type: 'setRegisterLen', label: Label, regArg: RegArg, value: RegArg, next: Label } |
     { type: 'setNumber', label: Label, regArg: RegArg, value: ConstArg, next: Label } |
     { type: 'setArray', label: Label, regArg: RegArg, value: ArrayArg, next: Label } |
+    { type: 'setArrayLen', label: Label, regArg: RegArg, value: ArrayArg, next: Label } |
     { type: 'inc', label: Label, regArg: RegArg, next: Label } |
     { type: 'dec', label: Label, regArg: RegArg, next: Label } |
     { type: 'add', label: Label, regArg: RegArg, num: ConstArg, next: Label } |

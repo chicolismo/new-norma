@@ -129,6 +129,14 @@ export class NormaMono {
         this.memory.set(dst.registerName, newValue);
     }
 
+    private setRegisterLen(dst: RegArg, src: RegArg): void {
+        const srcValue = this.memory.get(src.registerName) ?? 0n;
+        const [v, _] = regGet(srcValue, this.getIndices(src));
+        const dstValue = this.memory.get(dst.registerName) ?? 0n;
+        const newValue = regSet(dstValue, this.getIndices(dst), _ => this.getLength(v));
+        this.memory.set(dst.registerName, newValue);
+    }
+
     private setNumber(reg: RegArg, value: ConstArg): void {
         const dstValue = this.memory.get(reg.registerName) ?? 0n;
         const newValue = regSet(dstValue, this.getIndices(reg), _ => value.constant);
@@ -138,6 +146,12 @@ export class NormaMono {
     private setArray(reg: RegArg, value: ArrayArg): void {
         const dstValue = this.memory.get(reg.registerName) ?? 0n;
         const newValue = regSet(dstValue, this.getIndices(reg), _ => value.constant);
+        this.memory.set(reg.registerName, newValue);
+    }
+
+    private setArrayLen(reg: RegArg, value: ArrayArg): void {
+        const dstValue = this.memory.get(reg.registerName) ?? 0n;
+        const newValue = regSet(dstValue, this.getIndices(reg), _ => this.getLength(value.constant));
         this.memory.set(reg.registerName, newValue);
     }
 
@@ -159,6 +173,18 @@ export class NormaMono {
         }
     }
 
+    private getLength(val: RegVal): Nat {
+        if (val === ZERO) {
+            throw new LengthOfZeroError(`Valor '${val}' não tem tamanho`);
+        }
+        if (Array.isArray(val)) {
+            return BigInt(val.length);
+        }
+        else {
+            return BigInt(factors(val).length);
+        }
+    }
+
     public executeNextInstruction(): void {
         const inst = this.instructionMap.get(this.nextLabel);
 
@@ -169,6 +195,11 @@ export class NormaMono {
                     this.nextLabel = inst.next;
                     break;
                 }
+                case 'setRegisterLen': {
+                    this.setRegisterLen(inst.regArg, inst.value);
+                    this.nextLabel = inst.next;
+                    break;
+                }
                 case 'setNumber': {
                     this.setNumber(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
@@ -176,6 +207,11 @@ export class NormaMono {
                 }
                 case 'setArray': {
                     this.setArray(inst.regArg, inst.value);
+                    this.nextLabel = inst.next;
+                    break;
+                }
+                case 'setArrayLen': {
+                    this.setArrayLen(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
@@ -260,14 +296,16 @@ export class NormaMono {
         for (const inst of instructions) {
             switch (inst.type) {
                 case 'setRegister':
+                case 'setRegisterLen':
                 case 'setNumber':
                 case 'setArray':
+                case 'setArrayLen':
                 case 'inc':
                 case 'dec':
                 case 'add':
                 case 'sub':
                 case 'zero':
-                s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
+                    s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
                     break;
                 default: {
                     throw new Error("Cannot have non primitive instructions " + inst.type);
@@ -290,13 +328,13 @@ type BigNumChecker = typeof isBigNumber;
 
 function enquoteBigNumber(jsonString: string, bigNumChecker: BigNumChecker): string {
     return jsonString
-    .replaceAll(
-        /([:\s\[,]*)(\d+)([\s,\]]*)/g,
-        (matchingSubstr, prefix, bigNum, suffix) =>
-        bigNumChecker(bigNum)
-            ? `${prefix}"${bigNum}"${suffix}`
-            : matchingSubstr
-    );
+        .replaceAll(
+            /([:\s\[,]*)(\d+)([\s,\]]*)/g,
+            (matchingSubstr, prefix, bigNum, suffix) =>
+                bigNumChecker(bigNum)
+                    ? `${prefix}"${bigNum}"${suffix}`
+                    : matchingSubstr
+        );
 }
 
 function parseWithBigInt(jsonString: string, bigNumChecker: BigNumChecker) {
@@ -308,6 +346,9 @@ function parseWithBigInt(jsonString: string, bigNumChecker: BigNumChecker) {
 }
 
 export class IndexingZeroError extends Error {
+}
+
+export class LengthOfZeroError extends Error {
 }
 
 function isZero(x: RegVal): boolean {

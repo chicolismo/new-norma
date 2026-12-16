@@ -47,6 +47,17 @@ export function instToHtml(inst: Inst): string {
                 '<span class="keyword">goto</span> ' +
                 `<span class="label">${next}</span>`;
         }
+        case 'setRegisterLen': {
+            let { label, regArg, value, next } = inst;
+            const reg = argToString(regArg);
+            const val = argToString(value);
+            return `<span class="label">${label}</span>: ` +
+                '<span class="keyword">do</span> ' +
+                `<span class="reg-name">${reg}</span> <- ` +
+                `<span class="reg-name">#${val}</span> ` +
+                '<span class="keyword">goto</span> ' +
+                `<span class="label">${next}</span>`;
+        }
         case 'setNumber': {
             let { label, regArg, value, next } = inst;
             const reg = argToString(regArg);
@@ -66,6 +77,17 @@ export function instToHtml(inst: Inst): string {
                 '<span class="keyword">do</span> ' +
                 `<span class="reg-name">${reg}</span> <- ` +
                 `<span class="reg-name">${val}</span> ` +
+                '<span class="keyword">goto</span> ' +
+                `<span class="label">${next}</span>`;
+        }
+        case 'setArray': {
+            let { label, regArg, value, next } = inst;
+            const reg = argToString(regArg);
+            const val = argToString(value);
+            return `<span class="label">${label}</span>: ` +
+                '<span class="keyword">do</span> ' +
+                `<span class="reg-name">${reg}</span> <- ` +
+                `<span class="reg-name">#${val}</span> ` +
                 '<span class="keyword">goto</span> ' +
                 `<span class="label">${next}</span>`;
         }
@@ -192,10 +214,18 @@ export function instToString(inst: Inst): string {
     switch (inst.type) {
         case 'setRegister':
             return `${inst.label}: do ${argToString(inst.regArg)} <- ${argToString(inst.value)} goto ${inst.next}`;
+
+        case 'setRegisterLen':
+            return `${inst.label}: do ${argToString(inst.regArg)} <- #${argToString(inst.value)} goto ${inst.next}`;
+
         case 'setNumber':
             return `${inst.label}: do ${argToString(inst.regArg)} <- ${argToString(inst.value)} goto ${inst.next}`;
+
         case 'setArray':
             return `${inst.label}: do ${argToString(inst.regArg)} <- ${argToString(inst.value)} goto ${inst.next}`;
+
+        case 'setArrayLen':
+            return `${inst.label}: do ${argToString(inst.regArg)} <- #${argToString(inst.value)} goto ${inst.next}`;
 
         case 'inc':
         case 'dec':
@@ -233,12 +263,20 @@ export function instructionsToTable(instructions: Inst[]): string {
                 s = `<tr><td>${inst.label}</td><td>do ${argToString(inst.regArg)} <- ${argToString(inst.value)} goto ${inst.next}</td></tr>`;
                 break;
 
+            case 'setRegisterLen':
+                s = `<tr><td>${inst.label}</td><td>do ${argToString(inst.regArg)} <- #${argToString(inst.value)} goto ${inst.next}</td></tr>`;
+                break;
+
             case 'setNumber':
                 s = `<tr><td>${inst.label}</td><td>do ${argToString(inst.regArg)} <- ${argToString(inst.value)} goto ${inst.next}</td></tr>`;
                 break;
 
             case 'setArray':
                 s = `<tr><td>${inst.label}</td><td>do ${argToString(inst.regArg)} <- ${argToString(inst.value)} goto ${inst.next}</td></tr>`;
+                break;
+
+            case 'setArrayLen':
+                s = `<tr><td>${inst.label}</td><td>do ${argToString(inst.regArg)} <- #${argToString(inst.value)} goto ${inst.next}</td></tr>`;
                 break;
 
             case 'inc':

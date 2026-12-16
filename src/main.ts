@@ -354,7 +354,7 @@ main {
     function compile(): NormaMono | string[] {
         const program = createProgram();
         if (program) {
-            if (program.main && program.main.block) {
+            if (program.main !== undefined) {
                 if (program.main.block.instructions.length === 0) {
                     return ["A &ldquo;main&rdquo; não pode ser vazia"];
                 }

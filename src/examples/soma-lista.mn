@@ -1,0 +1,23 @@
+// R := A + B
+operation sum(R, A, B) {
+    1: do R <- A goto 2
+    2: do SumT <- B goto 3
+
+    3: if zero SumT then goto end else goto 4
+    4: do dec SumT goto 5
+    5: do inc R goto 3
+}
+
+// R := sum(Xs)
+operation sumList(R, Xs) {
+    0: do R <- 0 goto 1
+    1: do Len <- Xs[0] goto 2
+    2: if zero Len the goto lastSum else goto 3
+    3: do sum(R, R, Xs[Len]) goto 4
+    4: do dec Len goto 2
+    lastSum: do sum(R, R, Xs[Len]) goto end
+}
+
+main {
+    1: do sumList(Y, X) goto end
+}
