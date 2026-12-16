@@ -1,0 +1,45 @@
+test isSmaller?(A, B) {
+    1: do T1 <- A goto 2
+    2: do T2 <- B goto 3
+
+    3: if zero T1 then goto 4 else goto 5
+    4: if zero T2 then goto false else goto true
+    5: do dec T1 goto 6
+    6: do dec T2 goto 3
+}
+
+operation swap(A, B) {
+    1: do SwapTemp <- A goto 2
+    2: do A <- B goto 3
+    3: do B <- SwapTemp goto end
+}
+
+// R := sort(Xs)
+operation bubbleSort(Xs) {
+1: do Len <- # Xs goto 2
+2: do dec Len goto 3
+3: do I <- Len goto outerLoop
+
+outerLoop:
+    if zero I then goto end else goto 5
+    5: do J <- I goto 6
+    6: do dec J goto innerLoop
+
+innerLoop:
+    if zero J then goto lastComp else goto 9
+    9: if isSmaller?(Xs[I], Xs[J]) then goto swap else goto 10
+    swap: do swap(Xs[I], Xs[J]) goto 10
+    
+    lastComp: if isSmaller?(Xs[I], Xs[J]) then goto swap2 else goto nextLoop
+    swap2: do swap(Xs[I], Xs[J]) goto nextLoop
+    10: do dec J goto innerLoop
+    
+    
+nextLoop: do dec I goto outerLoop
+}
+
+main {
+    // 0: do X <- [54, 23, 45, 11, 91, 58, 28, 24, 41, 44] goto 1
+    0: do Y <- X goto 1
+    1: do bubbleSort(Y) goto end
+}

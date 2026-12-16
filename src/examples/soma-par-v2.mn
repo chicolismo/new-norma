@@ -1,0 +1,19 @@
+// R := A + B
+operation soma(R, A, B) {
+    0: do R <- A goto 1
+    1: do SomaTemp <- B goto 2
+
+    2: if zero SomaTemp then goto 5 else goto 3
+    3: do dec SomaTemp goto 4
+    4: do inc R goto 2
+}
+
+main {
+    1: do A <- X[0] goto 2
+    2: do B <- X[1] goto 3
+    3: do soma(Y, A, B) goto end
+}
+
+// main {
+//     1: do soma(Y, X[0], X[1]) goto end
+// }
