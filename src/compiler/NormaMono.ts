@@ -28,6 +28,8 @@ export class NormaMono {
     main: Block;
     isHalted = false;
 
+    instructionCounter: bigint = ZERO;
+
     constructor(mainBlock: Block) {
         this.main = mainBlock;
         this.nextLabel = this.main.label; // Starting label
@@ -70,6 +72,7 @@ export class NormaMono {
     }
 
     public reset(): void {
+        this.instructionCounter = ZERO;
         this.isHalted = false;
         this.nextLabel = this.main.label;
         this.memory = new Map();
@@ -240,6 +243,7 @@ export class NormaMono {
                     break;
                 }
             }
+            ++this.instructionCounter;
         }
         else {
             this.isHalted = true;

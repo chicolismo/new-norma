@@ -279,6 +279,7 @@ main {
             const str = Array.isArray(v) ? arrayToString(v) : v.toString();
             paragraphs.push(`<p class="register message success">${k}: ${str}</p>`);
         }
+        paragraphs.push(`<p class="register message success">Número de instruções: ${norma.instructionCounter}</p>`);
         registerArea.innerHTML = paragraphs.join("\n");
     }
 

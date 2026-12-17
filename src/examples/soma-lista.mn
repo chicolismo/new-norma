@@ -13,9 +13,9 @@ operation sumList(R, Xs) {
     0: do R <- 0 goto 1
     1: do Len <- Xs[0] goto 2
     2: if zero Len the goto lastSum else goto 3
-    3: do sum(R, R, Xs[Len]) goto 4
+    3: do sum(R, R, Xs[1][Len]) goto 4
     4: do dec Len goto 2
-    lastSum: do sum(R, R, Xs[Len]) goto end
+    lastSum: do sum(R, R, Xs[1][Len]) goto end
 }
 
 main {
