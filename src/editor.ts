@@ -145,6 +145,8 @@ const editor: Ace.Editor = ace.edit(htmlElementId);
 editor.session.setMode("ace/mode/norma");
 // editor.setShowPrintMargin(false);
 editor.setOptions({
+    firstLineNumber: 1,
+    showLineNumbers: true,
     enableAutoIndent: true,
     selectionStyle: "text",
     highlightActiveLine: true,
