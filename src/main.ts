@@ -21,72 +21,74 @@ import type { Program } from "./compiler/Ast";
 
 export { ace };
 
+// 10 minutos de localstorage depois de cada alteração.  Isso serve para o
+// usuário poder reabrir o editor, caso tenha fechado a aba por engano.
+const localStorageTTL = 1000 * 60 * 10;
+
 function main() {
     const testProgram = `
-operation clear(R1) {
-    1: if zero R1 then goto return else goto 2
-    2: do dec R1 goto 1
-}
+    operation clear(R1) {
+        1: if zero R1 then goto return else goto 2
+        2: do dec R1 goto 1
+    }
 
-operation clear(R1, R2) {
-    1: do clear(R1) goto 2
-    2: do clear(R2) goto return
-}
+    operation clear(R1, R2) {
+        1: do clear(R1) goto 2
+        2: do clear(R2) goto return
+    }
 
-test isGreaterThanZero(R1) {
-    1: if zero R1 then goto true else goto false
-}
+    test isGreaterThanZero(R1) {
+        1: if zero R1 then goto true else goto false
+    }
 
-operation copy(R1, R2) {
-    1: do clear(R2) goto 2
-    2: do clear(COPY1) goto 3
+    operation copy(R1, R2) {
+        1: do clear(R2) goto 2
+        2: do clear(COPY1) goto 3
 
-    3: if zero R1 then goto 7 else goto 4
-    4: do inc R2 goto 5
-    5: do inc COPY1 goto 6
-    6: do dec R1 goto 3
+        3: if zero R1 then goto 7 else goto 4
+        4: do inc R2 goto 5
+        5: do inc COPY1 goto 6
+        6: do dec R1 goto 3
 
-    7: if zero COPY1 then goto return else goto 8
-    8: do inc R1 goto 9
-    9: do dec COPY1 goto 7
-}
+        7: if zero COPY1 then goto return else goto 8
+        8: do inc R1 goto 9
+        9: do dec COPY1 goto 7
+    }
 
-operation sum(R1, R2) {
-    1: do copy(R1, C) goto 2
-    2: if zero C then goto return else goto 3
-    3: do dec C goto 4
-    4: do inc R2 goto 2
-}
+    operation sum(R1, R2) {
+        1: do copy(R1, C) goto 2
+        2: if zero C then goto return else goto 3
+        3: do dec C goto 4
+        4: do inc R2 goto 2
+    }
 
-operation multiply(R1, R2) {
-    1: do clear(MUL) goto 2
-    2: if zero R2 then goto 5 else goto 3
-    3: do sum(R1, MUL) goto 4
-    4: do dec R2 goto 2
-    5: do copy(MUL, R2) goto return
-}
+    operation multiply(R1, R2) {
+        1: do clear(MUL) goto 2
+        2: if zero R2 then goto 5 else goto 3
+        3: do sum(R1, MUL) goto 4
+        4: do dec R2 goto 2
+        5: do copy(MUL, R2) goto return
+    }
 
-operation cube(R1, R2) {
-    1: do copy(R1, CUBE1) goto 2
-    2: do multiply(R1, CUBE1) goto 3
-    3: do multiply(R1, CUBE1) goto 4
-    4: do copy(CUBE1, R2) goto return
-}
+    operation cube(R1, R2) {
+        1: do copy(R1, CUBE1) goto 2
+        2: do multiply(R1, CUBE1) goto 3
+        3: do multiply(R1, CUBE1) goto 4
+        4: do copy(CUBE1, R2) goto return
+    }
 
-main {
-    0: do X <- 8 goto 1
-    1: do copy(X, A) goto 2
-    2: do copy(X, B) goto 3
-    3: do multiply(B, A) goto 4
-    4: do Z <- X goto end
-}`;
+    main {
+        0: do X <- 8 goto 1
+        1: do copy(X, A) goto 2
+        2: do copy(X, B) goto 3
+        3: do multiply(B, A) goto 4
+        4: do Z <- X goto end
+    }`;
     const editor = createEditor("editor");
-    editor.setOptions({ scrollPastEnd: 1 });
+    editor.setOptions({ scrollPastEnd: 0.5 });
     let selectedTheme = "cloud_editor_dark";
-    // setTheme(selectedTheme);
-    // editor.setValue(testProgram);
-    // editor.clearSelection();
     editor.focus();
+
 
     const compileButton = document.getElementById("compile") as HTMLButtonElement;
     const loadFileButton = document.getElementById("load-file") as HTMLButtonElement;
@@ -110,6 +112,32 @@ main {
 
     const toggleThemeButton = document.getElementById('toggle-theme-button') as HTMLButtonElement;
     const bodyElement: HTMLBodyElement = document.body as HTMLBodyElement;
+
+    {
+        // Ao reabrir a página do editor, tentar carregar o código que estava
+        // sendo editado.  O usuário pode ter fechado a aba sem querer, e não
+        // queremos que ele perca o seu trabalho.
+        const value = getLocalStorage("code");
+        if (value !== null) {
+            // Restaura o código
+            editor.setValue(value);
+
+            // Deseleciona o texto recém inserido de localStorage
+            editor.clearSelection();
+
+            // Tenta colocar o cursor na posição em que estava.
+            const cursor = getLocalStorage("cursorPosition");
+            if (cursor) {
+                editor.moveCursorTo(cursor.row, cursor.column);
+            }
+
+            // Se estava usando vim-mode, devemos abilitar a funcionalidade.
+            const vimMode = getLocalStorage("vim");
+            if (vimMode && vimMode.value) {
+                toggleVimModeCheckBox.click();
+            }
+        }
+    }
 
     function applyTheme(theme: 'dark' | 'light') {
         bodyElement.setAttribute('data-theme', theme);
@@ -145,6 +173,8 @@ main {
 
     const timeToCheck = 1000;
     const handleEditorChange = debounce(() => {
+        setLocalStorageWithTTL("code", editor.getValue(), localStorageTTL);
+        setLocalStorageWithTTL("cursorPosition", editor.getCursorPosition(), localStorageTTL);
         createProgram();
     }, timeToCheck);
     editor.session.on('change', handleEditorChange);
@@ -443,12 +473,40 @@ function arrayToString(xs: RegVal[]): String {
 function setVimModeIfChecked(editor: Ace.Editor, input: HTMLInputElement) {
     if (input.checked) {
         editor.setKeyboardHandler('ace/keyboard/vim');
+        setLocalStorageWithTTL("vim", { value: "true" }, localStorageTTL);
     }
     else {
         editor.setKeyboardHandler(null);
+        setLocalStorageWithTTL("vim", { value: "false" }, localStorageTTL);
     }
 }
 
+function setLocalStorageWithTTL(key: string, value: any, ttlMs: number) {
+    const item = {
+        value: value,
+        expiry: Date.now() + ttlMs,
+    };
+    localStorage.setItem(key, JSON.stringify(item));
+}
+
+function getLocalStorage(key: string) {
+    const itemStr = localStorage.getItem(key);
+    if (!itemStr) {
+        return null;
+    }
+
+    try {
+        const item = JSON.parse(itemStr);
+        if (Date.now() > item.expiry) {
+            localStorage.clear();
+            return null;
+        }
+        return item.value;
+    }
+    catch (e) {
+        return null;
+    }
+}
 
 
 document.addEventListener('DOMContentLoaded', main);
