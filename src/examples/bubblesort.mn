@@ -1,3 +1,7 @@
+// bubblesort
+
+
+
 test isSmaller?(A, B) {
     1: do T1 <- A goto 2
     2: do T2 <- B goto 3
@@ -16,9 +20,9 @@ operation swap(A, B) {
 
 // R := sort(Xs)
 operation bubbleSort(Xs) {
-1: do Len <- # Xs goto 2
-2: do dec Len goto 3
-3: do I <- Len goto outerLoop
+    1: do Len <- # Xs goto 2
+    2: do dec Len goto 3
+    3: do I <- Len goto outerLoop
 
 outerLoop:
     if zero I then goto end else goto 5

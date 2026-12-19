@@ -1,0 +1,80 @@
+// bubblesort-old-school
+
+operation clear(X) {
+    1: if zero X then goto end else goto 2
+    2: do dec X goto 1
+}
+
+operation move(A, B) {
+    1: do clear(MoveT) goto 2
+    2: do clear(A) goto zeroB
+zeroB:
+    if zero B then goto recoverB else goto 3
+    3: do inc A goto 4
+    4: do inc MoveT goto 5
+    5: do dec B goto zeroB
+    
+recoverB:
+    if zero MoveT then goto end else goto 6
+    6: do dec MoveT goto 7
+    7: do inc B goto recoverB
+}
+
+test isSmaller?(A, B) {
+    1: do move(T1, A) goto 2
+    2: do move(T2, B) goto 3
+    3: if zero T1 then goto 4 else goto 5
+    4: if zero T2 then goto false else goto true
+    5: do dec T1 goto 6
+    6: do dec T2 goto 3
+}
+
+operation swap(A, B) {
+    1: do move(SwapTemp, A) goto 2
+    2: do move(A, B) goto 3
+    3: do move(B, SwapTemp) goto end
+}
+
+// R := sort(Xs)
+operation bubbleSort(Len, Xs) {
+    2: do dec Len goto 3
+    3: do move(I, Len) goto outerLoop
+
+outerLoop:
+    if zero I then goto end else goto 5
+    5: do move(J, I) goto 6
+    6: do dec J goto innerLoop
+
+innerLoop:
+    if zero J then goto lastComp else goto 9
+    9: if isSmaller?(Xs[I], Xs[J]) then goto swap else goto 10
+    swap: do swap(Xs[I], Xs[J]) goto 10
+    
+    lastComp: if isSmaller?(Xs[I], Xs[J]) then goto swap2 else goto nextLoop
+    swap2: do swap(Xs[I], Xs[J]) goto nextLoop
+    10: do dec J goto innerLoop
+    
+    
+nextLoop: do dec I goto outerLoop
+}
+
+operation copyArray(Acc, Len, Xs) {
+    1: do clear(Acc) goto 2
+    2: do inc Acc goto 3
+    3: do move(ICopy, Len) goto 4
+    4: do dec ICopy goto 5
+    5: if zero ICopy then goto lastCopy else goto 6
+    6: do move(Acc[ICopy], Xs[ICopy]) goto 7
+    7: do dec ICopy goto 5
+    
+    lastCopy:
+    do move(Acc[ICopy], Xs[ICopy]) goto end
+    
+}
+
+main {
+    // 0: do X <- [54, 23, 45, 11, 91, 58, 28, 24, 41, 44] goto 1
+    0: do move(XLen, X[0]) goto 1
+    1: do copyArray(Y, XLen, X[1]) goto 2
+    2: do bubbleSort(X[0], Y) goto end
+}

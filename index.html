@@ -14,62 +14,82 @@
 <body data-new-instructions="true">
     <div class="container">
         <header class="toolbar">
-            <h1>Simulador NORMA</h1>
+            <h1 class="app-title">NORMA++</h1>
             <input hidden type="checkbox" name="toggle-vim-mode" id="toggle-vim-mode" />
             <button id="toggle-vim-mode-button" title="Vim-mode">
                 Vim mode
             </button>
 
-            <button id="toggle-theme-button" class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">
+            <button id="toggle-theme-button" class="theme-toggle" type="button"
+                aria-label="Alternar tema" title="Alternar tema">
                 <span class="theme-toggle-track">
                     <!-- Sun Icon -->
-                    <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="icon-sun" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        <path
+                            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41">
+                        </path>
                     </svg>
                     <!-- Moon Icon -->
-                    <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="icon-moon" viewBox="0 0 24 24" width="14" height="14" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
                     </svg>
                     <span class="theme-toggle-thumb"></span>
                 </span>
             </button>
 
-
             <div class="buttons">
+
+                <!-- Botões de save, load e compile -->
                 <div id="editing-group" class="control-group">
                     Usar novas instruções&nbsp;
-                    <button id="toggle-new-instructions-button" class="new-instructions-toggle" type="button" aria-label="Abilitar novas instruções" title="Abilita as novas instruções">
+                    <button id="toggle-new-instructions-button" class="new-instructions-toggle"
+                        type="button" aria-label="Abilitar novas instruções"
+                        title="Abilita as novas instruções">
                         <span class="new-instructions-toggle-track">
                             <span class="new-instructions-toggle-thumb"></span>
                         </span>
                     </button>
-                    <button accesskey="o" title="Abre um arquivo [Alt+Shift+O]" id="load-file">Load File</button>
-                    <button accesskey="s" title="Salve o arquivo [Alt+Shift+S]" id="save-file">Save File</button>
+                    <span>
+                        <button accesskey="o" title="Abre um arquivo [Alt+Shift+O]"
+                            id="load-file">Load File</button>
+                        <button accesskey="s" title="Salve o arquivo [Alt+Shift+S]"
+                            id="save-file">Save File</button>
+                    </span>
                     <button id="compile" class="ok-button">Compile</button>
                 </div>
 
+                <!-- Controles de execução do programa -->
                 <div id="running-group" class="control-group hide">
-                    <span>Running speed&nbsp;</span>
-                    <input title="Number of instructions per step while running" type="range" id="step-count" name="step-count" step="1" min="1" max="1000000" value="10000" />
-                    <label id="step-count-label" for="step-count"></label>
-                    <label id="set-x-label" for="set-x-input">
-                        X: <input type="text" value="0" name="set-x-input" id="set-x-input" />
-                    </label>
-                    <button id="set-x">Set X</button>
-                    <!-- Gambiarra para dar espaço -->
-                    &nbsp;
-                    &nbsp;
-                    &nbsp;
-                    &nbsp;
-                    <button id="step-program">Step</button>
-                    <button id="run-program" class="action-button">Run</button>
-                    <button id="stop-program">Stop</button>
-                    <button id="reset-program">Reset</button>
-                    &nbsp;
-                    &nbsp;
-                    &nbsp;
-                    &nbsp;
+
+                    <!-- Running Speed -->
+                    <span>Running speed</span>
+                    <input title="Number of instructions per step while running" type="range"
+                        id="step-count-range" name="step-count-range" step="100" min="0" max="1000000"
+                        value="100" />
+                    <input type="text" id="step-count-input" name="step-count-input" value="100" />
+
+                    <!-- Set X -->
+                    <span>
+                        <label id="set-x-label" for="set-x-input">
+                            X: <input type="text" value="0" name="set-x-input" id="set-x-input" />
+                        </label>
+                        <button id="set-x">Set X</button>
+                    </span>
+
+                    <!-- Step, Run, Stop, Reset -->
+                    <span>
+                        <button id="step-program">Step</button>
+                        <button id="run-program" class="action-button">Run</button>
+                        <button id="stop-program">Stop</button>
+                        <button id="reset-program">Reset</button>
+                    </span>
+
+                    <!-- Back to editing -->
                     <button id="edit-program" class="ok-button">Back to editing</button>
                 </div>
             </div>

@@ -528,12 +528,15 @@ function buildRegFun(matches: Matches): (reg: RegArg) => RegArg {
 
     // NOTE: Tem que retornar arg
     const f = (x: RegArg): RegArg => {
+        if (x.indexing) {
+            x.indexing = mapIndexing(x.indexing, matches);
+        }
         if (x.registerName === param.registerName) {
             if (x.indexing) {
-                x.indexing = mapIndexing(x.indexing, matches);
+                // x.indexing = mapIndexing(x.indexing, matches);
                 if (arg.indexing) {
                     const newArg = clone(arg);
-                    newArg.indexing = x.indexing.concat(arg.indexing);
+                    newArg.indexing = arg.indexing.concat(x.indexing);
                     return newArg;
                 }
                 else {
@@ -544,9 +547,9 @@ function buildRegFun(matches: Matches): (reg: RegArg) => RegArg {
             }
             return arg;
         }
-        else if (x.indexing) {
-            x.indexing = mapIndexing(x.indexing, matches);
-        }
+        // else if (x.indexing) {
+        //     x.indexing = mapIndexing(x.indexing, matches);
+        // }
         return buildRegFun(rest)(x);
     };
     return f;
@@ -560,9 +563,6 @@ function mapIndexing(indexing: Indexing[], matches: Matches) : Indexing[] {
                     idx.registerName = arg.registerName;
                     if (idx.indexing) {
                         idx.indexing = mapIndexing(idx.indexing, matches);
-                    }
-                    if (arg.indexing && idx.indexing) {
-                        idx.indexing = arg.indexing.concat(idx.indexing);
                     }
                 }
             }

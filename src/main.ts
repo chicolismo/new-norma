@@ -21,9 +21,15 @@ import type { Program } from "./compiler/Ast";
 
 export { ace };
 
-// 10 minutos de localStorage depois de cada alteração.  Isso serve para o
-// usuário poder reabrir o editor, caso tenha fechado a aba por engano.
-const localStorageTTL = 1000 * 60 * 10;
+/**
+ * 1 hora de localStorage depois de cada alteração.  Isso serve para o
+ * usuário poder reabrir o editor, caso tenha fechado a aba por engano.
+ */
+const localStorageTTL = 3_600_000; // ms
+
+function clamp(value: number, min: number, max: number) {
+    return value < min ? min : value > max ? max : value;
+}
 
 function main() {
     const testProgram = `
@@ -89,30 +95,30 @@ function main() {
 
     editor.focus();
 
-    const doc: Document               = document;
-    const getById                     = doc.getElementById.bind(doc);
-    const compileButton               = getById("compile")                        as HTMLButtonElement;
-    const loadFileButton              = getById("load-file")                      as HTMLButtonElement;
-    const saveFileButton              = getById("save-file")                      as HTMLButtonElement;
-    const messageArea                 = getById("messages")                       as HTMLDivElement;
-    const registerArea                = getById("registers")                      as HTMLDivElement;
-    const editingGroup                = getById("editing-group")                  as HTMLDivElement;
-    const runningGroup                = getById("running-group")                  as HTMLDivElement;
-    const stepCountLabel              = getById("step-count-label")               as HTMLLabelElement;
-    const setXInput                   = getById("set-x-input")                    as HTMLInputElement;
-    const setXButton                  = getById("set-x")                          as HTMLButtonElement;
-    const editProgramButton           = getById("edit-program")                   as HTMLButtonElement;
-    const stepProgramButton           = getById("step-program")                   as HTMLButtonElement;
-    const stepCountRange              = getById("step-count")                     as HTMLInputElement;
-    const runProgramButton            = getById("run-program")                    as HTMLButtonElement;
-    const stopProgramButton           = getById("stop-program")                   as HTMLButtonElement;
-    const resetProgramButton          = getById("reset-program")                  as HTMLButtonElement;
-    const toggleVimModeCheckBox       = getById("toggle-vim-mode")                as HTMLInputElement;
-    const toggleVimModeButton         = getById("toggle-vim-mode-button")         as HTMLButtonElement;
-    const toggleThemeButton           = getById('toggle-theme-button')            as HTMLButtonElement;
+    const doc: Document = document;
+    const getById = doc.getElementById.bind(doc);
+    const compileButton = getById("compile") as HTMLButtonElement;
+    const loadFileButton = getById("load-file") as HTMLButtonElement;
+    const saveFileButton = getById("save-file") as HTMLButtonElement;
+    const messageArea = getById("messages") as HTMLDivElement;
+    const registerArea = getById("registers") as HTMLDivElement;
+    const editingGroup = getById("editing-group") as HTMLDivElement;
+    const runningGroup = getById("running-group") as HTMLDivElement;
+    const stepCountInput = getById("step-count-input") as HTMLInputElement
+    const setXInput = getById("set-x-input") as HTMLInputElement;
+    const setXButton = getById("set-x") as HTMLButtonElement;
+    const editProgramButton = getById("edit-program") as HTMLButtonElement;
+    const stepProgramButton = getById("step-program") as HTMLButtonElement;
+    const stepCountRange = getById("step-count-range") as HTMLInputElement;
+    const runProgramButton = getById("run-program") as HTMLButtonElement;
+    const stopProgramButton = getById("stop-program") as HTMLButtonElement;
+    const resetProgramButton = getById("reset-program") as HTMLButtonElement;
+    const toggleVimModeCheckBox = getById("toggle-vim-mode") as HTMLInputElement;
+    const toggleVimModeButton = getById("toggle-vim-mode-button") as HTMLButtonElement;
+    const toggleThemeButton = getById('toggle-theme-button') as HTMLButtonElement;
     const toggleNewInstructionsButton = getById('toggle-new-instructions-button') as HTMLButtonElement;
-    const editorContainer             = doc.querySelector(".editor-container")    as HTMLDivElement;
-    const resultContainer             = doc.querySelector(".result-area")         as HTMLDivElement;
+    const editorContainer = doc.querySelector(".editor-container") as HTMLDivElement;
+    const resultContainer = doc.querySelector(".result-area") as HTMLDivElement;
 
     const bodyElement = document.body as HTMLBodyElement;
 
@@ -177,7 +183,7 @@ function main() {
         applyNewInstructions(current);
     });
 
-    stepCountLabel.innerText = stepCountRange.value;
+    stepCountInput.value = stepCountRange.value;
 
     addScrollToErrorBehaviour(editor, messageArea);
 
@@ -258,7 +264,7 @@ function main() {
                 const line = lines.get(norma.nextLabel);
                 if (line && monoEditor) {
                     monoEditor.moveCursorTo(line - 1, 0);
-                    monoEditor.scrollToLine(line - 1, true, true, () => {});
+                    monoEditor.scrollToLine(line - 1, true, true, () => { });
                 }
             }
 
@@ -288,10 +294,11 @@ function main() {
             };
 
             let isRunning = false;
-            let n = 100000;
+            let n = parseInt(stepCountRange.value, 10);
             function runTimeout(milliseconds: number): void {
+                const m = n === 0 ? 1 : n;
                 setTimeout(() => {
-                    for (let i = 0; i < n; ++i) {
+                    for (let i = 0; i < m; ++i) {
                         norma.tryExecuteNextInstruction();
                         if (norma.isHalted) {
                             isRunning = false;
@@ -307,8 +314,20 @@ function main() {
             }
 
             stepCountRange.oninput = () => {
-                stepCountLabel.innerText = stepCountRange.value;
+                stepCountInput.value = stepCountRange.value;
                 n = parseInt(stepCountRange.value);
+            };
+
+            for (const eventType of ['change', 'blur']) {
+                stepCountInput.addEventListener(eventType, () => {
+                    const min = parseInt(stepCountRange.min, 10);
+                    const max = parseInt(stepCountRange.max, 10);
+                    const value = clamp(parseInt(stepCountInput.value, 10), min, max)
+                    const strValue = value.toString();
+                    stepCountRange.value = strValue;
+                    stepCountInput.value = strValue;
+                    n = value;
+                });
             }
 
             runProgramButton.onclick = () => {
@@ -316,7 +335,7 @@ function main() {
                     return;
                 }
                 isRunning = true;
-                if (n === 1) {
+                if (n === 0) {
                     runTimeout(100);
                 }
                 else {
@@ -357,8 +376,11 @@ function main() {
         runningGroup.classList.toggle("hide");
     }
 
+    //================================================
+    // Carrega um arquivo salvo em disco
+    //================================================
     loadFileButton.addEventListener('click', async _ => {
-        const result = await openFileDialog({accept: "*", multiple: false});
+        const result = await openFileDialog({ accept: "*", multiple: false });
         if (result) {
             let file: File = Array.isArray(result) ? result[0] : result;
             const contents = await file.text();
@@ -368,11 +390,25 @@ function main() {
         }
     });
 
+    //================================================
+    // Salva o programa em disco
+    //================================================
     saveFileButton.addEventListener('click', async _ => {
         const content = editor.getValue();
-        await saveFileDialog(content, "program", "text/plain", ".nm");
+        let programName = "program";
+        /// Verifica se o programa começa com um comentário, e usa
+        // a primeira linha do comentário como sugestão para o nome do arquivo.
+        const pattern = /^\s*\/\/\s*(.*)\n/;
+        const matches = pattern.exec(content);
+        if (matches && matches.length > 0) {
+            programName = matches[1].trim();
+        }
+        await saveFileDialog(content, programName, "text/plain", ".mn");
     });
 
+    /**
+     * Limpa a lista de mensagens à direita do editor, e remove as marcações nas linhas contendo os erros.
+     */
     function clearErrorMessages() {
         messageArea.classList.remove('visible');
         messageArea.innerHTML = '';
@@ -380,7 +416,11 @@ function main() {
     }
 
     /**
+     * Cria um novo programa com o código presente no editor. Se houver mensagens de erro, elas serão
+     * exibidas e o programa não será retornado.
+     *
      * @param allowNewInstructions Determina se o programa poderá usar as novas instruções primitivas.
+     * @returns O programa compilado, caso não haja erros.
      */
     function createProgram(allowNewInstructions: boolean): Program | undefined {
         clearErrorMessages();
@@ -398,7 +438,6 @@ function main() {
         const parser = new NormaParser(tokenStream);
         parser.removeErrorListeners();          // remove o error listener padrão que usa `console.error()`
         parser.addErrorListener(errorListener); // usa meu próprio errorListener
-        // parser.errorHandler = errorStrategy;
 
         const tree: DefinitionsContext = parser.definitions();
 
@@ -424,6 +463,7 @@ function main() {
     function compile(): NormaMono | string[] {
         const program = createProgram(allowNewInstructions);
         if (program) {
+            // Todo programa precisa de uma 'main'.
             if (program.main !== undefined) {
                 if (program.main.block.instructions.length === 0) {
                     return ["A &ldquo;main&rdquo; não pode ser vazia"];
@@ -432,7 +472,8 @@ function main() {
                 const normaMono = new NormaMono(mainBlock);
                 toggleVisibility();
                 return normaMono;
-            } else {
+            }
+            else {
                 return ["Programa não contém &ldquo;<code>main</code>&rdquo;"];
             }
         }
@@ -446,6 +487,11 @@ function main() {
     }
 }
 
+/**
+ * @param editor O editor onde serão anotadas as mensagens de erro
+ * @param messageArea Elemento em que serão listadas todas as mensagens de erros.
+ * @param errors Uma lista contendo todas as mensagens de error, podendo ou não, conter a linha e coluna onde o erro ocorre.
+ */
 function showErrors(editor: Ace.Editor, messageArea: HTMLDivElement, errors: ParserError[] | string[]) {
     const annotations: Ace.Annotation[] = [];
     const paragraphs: HTMLParagraphElement[] = [];
@@ -476,9 +522,18 @@ function showErrors(editor: Ace.Editor, messageArea: HTMLDivElement, errors: Par
     editor.getSession().setAnnotations(annotations);
 }
 
+/**
+ * Cria um intervalo de tempo para que 'fn' seja de fato invocada.
+ *
+ * Pode ser usada quando um novo evento ocorre antes do 'delay' ter
+ * transcorrido, forçando o reinício da contagem de tempo.
+ *
+ * @param fn Função a ser chamada
+ * @param delay Tempo de espera até que 'fn' seja chamada.
+ */
 function debounce(fn: (delta: number) => void, delay: number) {
     let timer: number;
-    return function (...args: any) {
+    return function(...args: any) {
         clearTimeout(timer);
         timer = setTimeout(() => fn.apply(fn, args), delay);
     };
@@ -486,7 +541,7 @@ function debounce(fn: (delta: number) => void, delay: number) {
 
 function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivElement) {
     ['pointerdonw', 'click'].forEach((eventType) => {
-        messageArea.addEventListener(eventType, (e: Event) => {
+        messageArea.addEventListener(eventType, (e: Event) => {
             const target = e.target;
             if (target && target instanceof HTMLElement) {
                 const clicked = target.closest('.message') as HTMLParagraphElement;
@@ -495,7 +550,7 @@ function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivEleme
                 if (lineNumber && columnNumber) {
                     const row = parseInt(lineNumber) - 1;
                     const column = parseInt(columnNumber);
-                    editor.scrollToLine(row, true, true, () => {});
+                    editor.scrollToLine(row, true, true, () => { });
                     editor.moveCursorTo(row, column);
                     editor.clearSelection();
                     editor.focus();

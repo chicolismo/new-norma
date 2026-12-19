@@ -144,7 +144,13 @@ const editor: Ace.Editor = ace.edit(htmlElementId);
 // editor.setTheme(gruvbox);
 editor.session.setMode("ace/mode/norma");
 // editor.setShowPrintMargin(false);
+
+const monospaceFont = window.getComputedStyle(document.documentElement).getPropertyValue('--font-mono');
+const monospaceFontSize = window.getComputedStyle(document.documentElement).getPropertyValue('--font-mono-size');
+
 editor.setOptions({
+    fontFamily: monospaceFont,
+    scrollPastEnd: 0.5,
     firstLineNumber: 1,
     showLineNumbers: true,
     enableAutoIndent: true,
@@ -152,7 +158,7 @@ editor.setOptions({
     highlightActiveLine: true,
     highlightSelectedWord: true,
     showPrintMargin: false,
-    fontSize: "18px",
+    fontSize: monospaceFontSize,
 });
 
 return editor;

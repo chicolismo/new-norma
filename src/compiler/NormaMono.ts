@@ -49,7 +49,7 @@ export class NormaMono {
 
     public setX(text: string): void {
         let value = NormaMono.parseInput(text);
-        console.log(value);
+        // console.log(value);
         if (NormaMono.isRegValue(value)) {
             this.memory.set('X', value);
         }

@@ -193,7 +193,7 @@ export class Listener extends NormaListener {
         if (!this.newInstructionsAllowed) {
             const token = ctx.Len().symbol;
             if (token) {
-                const r1 = ctx.register().getText();
+                const r1 = ctx.register().toString();
                 const array = ctx.arrayLiteral().getText();
                 const message = `Instrução ${r1} <- #${array} está desabilitada`;
                 this.errors.push({
@@ -488,6 +488,7 @@ export class Listener extends NormaListener {
         }
         // console.log(regArg);
         // console.log(ctx.getText(), regArg);
+        // console.log(regArg);
         return regArg;
     }
 

@@ -1,4 +1,4 @@
-import type { Inst, Program, Arg, Block, Macro, Main } from "./Ast";
+import type { Inst, Program, Arg, Block, Macro, Main, Indexing } from "./Ast";
 import type { RegVal } from "./NormaMono";
 
 export function zip<T, U>(a: T[], b: U[]): Array<[T, U]> {
@@ -192,6 +192,20 @@ export function isTest(inst: Inst): boolean {
     }
 }
 
+function indexingToString(indexing: Indexing[]): string {
+    const strings: string[] = [];
+    for (const idx of indexing) {
+        switch (idx.type) {
+            case 'regArg':
+                strings.push( argToString(idx) );
+                break;
+            case 'constArg':
+                strings.push( idx.constant.toString() );
+        }
+    }
+    return strings.map(idx => `[${idx}]`).join('');
+}
+
 export function argToString(arg: Arg): string {
     switch (arg.type) {
         case 'regArg': {
@@ -200,11 +214,14 @@ export function argToString(arg: Arg): string {
                 return regName;
             }
             else {
-                return regName + '[' + arg.indexing.map(argToString).join(', ') + ']';
+                // return regName + '[' + arg.indexing.map(argToString).join(', ') + ']';
+                return regName + indexingToString(arg.indexing);
             }
         }
+
         case 'constArg':
             return arg.constant.toString();
+
         case 'arrayArg':
             return arrayToString(arg.constant);
     }
