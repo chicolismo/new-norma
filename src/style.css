@@ -66,7 +66,9 @@ body[data-theme="dark"] {
 }
 
 /* Animated Pill Theme Toggle */
-button.theme-toggle {
+button.theme-toggle,
+button.new-instructions-toggle
+{
     padding: 3px;
     border-radius: 999px;
     background-color: var(--bg-elevated);
@@ -76,12 +78,16 @@ button.theme-toggle {
     cursor: pointer;
 }
 
-button.theme-toggle:hover {
+button.theme-toggle:hover,
+button.new-instructions-toggle:hover
+{
     border-color: var(--accent-blue);
     background-color: var(--bg-elevated);
 }
 
-.theme-toggle-track {
+.theme-toggle-track,
+.new-instructions-toggle-track
+{
     position: relative;
     display: flex;
     align-items: center;
@@ -91,7 +97,8 @@ button.theme-toggle:hover {
     padding: 0 5px;
 }
 
-.theme-toggle-thumb {
+.theme-toggle-thumb,
+.new-instructions-toggle-thumb {
     position: absolute;
     top: 1px;
     left: 1px;
@@ -103,10 +110,26 @@ button.theme-toggle:hover {
     transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+body[data-new-instructions="false"]
+.new-instructions-toggle-thumb {
+    background-color: var(--text-secondary);
+}
+
+
+body[data-new-instructions="true"] button.new-instructions-toggle {
+    background-color: var(--msg-success-bg);
+}
+.new-instructions-toggle-thumb {
+    background-color: var(--msg-success-text);
+}
+
 /* Slide thumb to the right in Dark Mode */
-body[data-theme="dark"] .theme-toggle-thumb {
+body[data-theme="dark"] .theme-toggle-thumb,
+body[data-new-instructions="false"] .new-instructions-toggle-thumb
+{
     transform: translateX(28px);
 }
+
 
 /* Icons */
 .theme-toggle svg {
@@ -115,11 +138,11 @@ body[data-theme="dark"] .theme-toggle-thumb {
     transition: color 0.2s ease, transform 0.3s ease;
 }
 
-.icon-sun {
+.icon-sun, .icon-checkmark {
     color: #ffffff;
 }
 
-.icon-moon {
+.icon-moon, .icon-x {
     color: var(--text-secondary);
 }
 
@@ -128,9 +151,17 @@ body[data-theme="dark"] .icon-sun {
     transform: rotate(-45deg);
 }
 
+body[data-theme="dark"][data-new-instructions="true"] .icon-checkmark {
+    color: var(--text-secondary);
+}
+
 body[data-theme="dark"] .icon-moon {
     color: #ffffff;
     transform: rotate(0deg);
+}
+
+body[data-theme="dark"][data-new-instructions="false"] .icon-x {
+    color: #ffffff;
 }
 
 body[data-theme="light"] .icon-moon {
@@ -234,7 +265,8 @@ button.action-button:hover {
 }
 
 /* Active state for Vim mode */
-#toggle-vim-mode:checked+#toggle-vim-mode-button {
+#toggle-vim-mode:checked+#toggle-vim-mode-button,
+#toggle-new-instructions:checked+#toggle-new-instructions-button {
     background-color: var(--accent-blue-bg);
     border-color: var(--accent-blue);
     color: var(--accent-blue-hover);
@@ -333,9 +365,17 @@ main.result-area {
 }
 
 .message.error {
+    cursor: pointer;
+    border-style: outset 2px inherit;
     background-color: var(--msg-error-bg);
     border-left-color: var(--accent-red);
     color: var(--msg-error-text);
+}
+.message.error:active {
+    border-style: inset 2px inherit;
+    /* border-style: inset 2px var(--accent-red); */
+    margin-top: 2px;
+    margin-bottom: -2px;
 }
 
 .message.warning {

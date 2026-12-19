@@ -21,7 +21,7 @@ import type { Program } from "./compiler/Ast";
 
 export { ace };
 
-// 10 minutos de localstorage depois de cada alteração.  Isso serve para o
+// 10 minutos de localStorage depois de cada alteração.  Isso serve para o
 // usuário poder reabrir o editor, caso tenha fechado a aba por engano.
 const localStorageTTL = 1000 * 60 * 10;
 
@@ -84,39 +84,46 @@ function main() {
         3: do multiply(B, A) goto 4
         4: do Z <- X goto end
     }`;
-    const editor = createEditor("editor");
+    const editor: Ace.Editor = createEditor("editor");
     editor.setOptions({ scrollPastEnd: 0.5 });
-    let selectedTheme = "cloud_editor_dark";
+
     editor.focus();
 
+    const doc: Document               = document;
+    const getById                     = doc.getElementById.bind(doc);
+    const compileButton               = getById("compile")                        as HTMLButtonElement;
+    const loadFileButton              = getById("load-file")                      as HTMLButtonElement;
+    const saveFileButton              = getById("save-file")                      as HTMLButtonElement;
+    const messageArea                 = getById("messages")                       as HTMLDivElement;
+    const registerArea                = getById("registers")                      as HTMLDivElement;
+    const editingGroup                = getById("editing-group")                  as HTMLDivElement;
+    const runningGroup                = getById("running-group")                  as HTMLDivElement;
+    const stepCountLabel              = getById("step-count-label")               as HTMLLabelElement;
+    const setXInput                   = getById("set-x-input")                    as HTMLInputElement;
+    const setXButton                  = getById("set-x")                          as HTMLButtonElement;
+    const editProgramButton           = getById("edit-program")                   as HTMLButtonElement;
+    const stepProgramButton           = getById("step-program")                   as HTMLButtonElement;
+    const stepCountRange              = getById("step-count")                     as HTMLInputElement;
+    const runProgramButton            = getById("run-program")                    as HTMLButtonElement;
+    const stopProgramButton           = getById("stop-program")                   as HTMLButtonElement;
+    const resetProgramButton          = getById("reset-program")                  as HTMLButtonElement;
+    const toggleVimModeCheckBox       = getById("toggle-vim-mode")                as HTMLInputElement;
+    const toggleVimModeButton         = getById("toggle-vim-mode-button")         as HTMLButtonElement;
+    const toggleThemeButton           = getById('toggle-theme-button')            as HTMLButtonElement;
+    const toggleNewInstructionsButton = getById('toggle-new-instructions-button') as HTMLButtonElement;
+    const editorContainer             = doc.querySelector(".editor-container")    as HTMLDivElement;
+    const resultContainer             = doc.querySelector(".result-area")         as HTMLDivElement;
 
-    const compileButton = document.getElementById("compile") as HTMLButtonElement;
-    const loadFileButton = document.getElementById("load-file") as HTMLButtonElement;
-    const saveFileButton = document.getElementById("save-file") as HTMLButtonElement;
-    const messageArea = document.getElementById("messages") as HTMLDivElement;
-    const registerArea = document.getElementById("registers") as HTMLDivElement;
-    const editingGroup = document.getElementById("editing-group") as HTMLDivElement;
-    const runningGroup = document.getElementById("running-group") as HTMLDivElement;
-    // const setXLabel = document.getElementById("set-x-label") as HTMLLabelElement;
-    const stepCountLabel = document.getElementById("step-count-label") as HTMLLabelElement;
-    const setXInput = document.getElementById("set-x-input") as HTMLInputElement;
-    const setXButton = document.getElementById("set-x") as HTMLButtonElement;
-    const editProgramButton = document.getElementById("edit-program") as HTMLButtonElement;
-    const stepProgramButton = document.getElementById("step-program") as HTMLButtonElement;
-    const stepCountRange = document.getElementById("step-count") as HTMLInputElement;
-    const runProgramButton = document.getElementById("run-program") as HTMLButtonElement;
-    const stopProgramButton = document.getElementById("stop-program") as HTMLButtonElement;
-    const resetProgramButton = document.getElementById("reset-program") as HTMLButtonElement;
-    const toggleVimModeCheckBox = document.getElementById("toggle-vim-mode") as HTMLInputElement;
-    const toggleVimModeButton = document.getElementById("toggle-vim-mode-button") as HTMLButtonElement;
+    const bodyElement = document.body as HTMLBodyElement;
 
-    const toggleThemeButton = document.getElementById('toggle-theme-button') as HTMLButtonElement;
-    const bodyElement: HTMLBodyElement = document.body as HTMLBodyElement;
+    let allowNewInstructions = true;
 
-    {
-        // Ao reabrir a página do editor, tentar carregar o código que estava
-        // sendo editado.  O usuário pode ter fechado a aba sem querer, e não
-        // queremos que ele perca o seu trabalho.
+    /**
+      Ao reabrir a página do editor, tentar carregar o código que estava
+      sendo editado.  O usuário pode ter fechado a aba sem querer, e não
+      queremos que ele perca o seu trabalho.
+     */
+    function loadedLocalStorage(): void {
         const value = getLocalStorage("code");
         if (value !== null) {
             // Restaura o código
@@ -138,22 +145,36 @@ function main() {
             }
         }
     }
+    loadedLocalStorage();
 
-    function applyTheme(theme: 'dark' | 'light') {
+    function applyTheme(editor: Ace.Editor, theme: 'dark' | 'light') {
         bodyElement.setAttribute('data-theme', theme);
         toggleThemeButton.setAttribute('aria-pressed', String(theme === 'dark'));
         localStorage.setItem('norma-theme', theme);
 
         const aceTheme = theme === 'dark' ? 'cloud_editor_dark' : 'textmate';
-        setTheme(aceTheme);
+        setTheme(editor, aceTheme);
     }
 
     const savedTheme = (localStorage.getItem('norma-theme') as 'dark' | 'light') || 'dark';
-    applyTheme(savedTheme);
+    applyTheme(editor, savedTheme);
 
     toggleThemeButton.addEventListener('click', () => {
         const current = bodyElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        applyTheme(current === 'dark' ? 'light' : 'dark');
+        applyTheme(editor, current === 'dark' ? 'light' : 'dark');
+    });
+
+    function applyNewInstructions(value: "true" | "false") {
+        bodyElement.setAttribute('data-new-instructions', value);
+        toggleThemeButton.setAttribute('aria-pressed', String(value === 'true'));
+        allowNewInstructions = value === 'true' ? true : false;
+        createProgram(allowNewInstructions);
+        localStorage.setItem('norma-new-instructions', value);
+    }
+
+    toggleNewInstructionsButton.addEventListener('click', () => {
+        const current = bodyElement.getAttribute('data-new-instructions') === "true" ? "false" : "true";
+        applyNewInstructions(current);
     });
 
     stepCountLabel.innerText = stepCountRange.value;
@@ -168,16 +189,29 @@ function main() {
 
     toggleVimModeButton.onclick = () => toggleVimModeCheckBox.click();
 
-    const editorContainer = document.querySelector(".editor-container") as HTMLDivElement;
-    const resultContainer = document.querySelector(".result-area") as HTMLDivElement;
-
     const timeToCheck = 1000;
+
+    /**
+      Depois de 1 segundo após o usuário parar de escrever, verifica se há
+      erros de compilação.  Se houver, exibe as mensagens e indica quais linhas
+      contém os erros.  Caso o usuário comece a escrever antes do segundo
+      terminar, a contagem de tempo recomeça, ou seja, há um debounce de
+      1000ms antes de verificar erros.
+
+      Isso é feito para que o usuário tenha tempo de terminar de escrever o que queria, sem que
+      mensagens de erro comecem a aparecer.
+     */
     const handleEditorChange = debounce(() => {
         setLocalStorageWithTTL("code", editor.getValue(), localStorageTTL);
-        setLocalStorageWithTTL("cursorPosition", editor.getCursorPosition(), localStorageTTL);
-        createProgram();
+        createProgram(allowNewInstructions);
     }, timeToCheck);
     editor.session.on('change', handleEditorChange);
+
+    // Preserva a posição do cursor, caso a aba seja fechada por engano.
+    editor.selection.on('changeCursor', () => {
+        setLocalStorageWithTTL("cursorPosition", editor.getCursorPosition(), localStorageTTL);
+    });
+
 
     compileButton.onclick = () => {
         const result = compile();
@@ -200,7 +234,7 @@ function main() {
             const monoEditor = createEditor("result");
             monoEditor.resize();
             monoEditor.setOptions({
-                theme: selectedTheme,
+                theme: editor.renderer.getTheme(),
                 enableAutoIndent: true,
                 fontSize: "18px",
                 highlightActiveLine: true,
@@ -212,6 +246,7 @@ function main() {
                 showLineNumbers: false,
                 showPrintMargin: false,
             });
+
             monoEditor.container.classList.add("noselection");
             monoEditor.setValue(stringValue);
 
@@ -344,7 +379,10 @@ function main() {
         editor.getSession().clearAnnotations();
     }
 
-    function createProgram(): Program | undefined {
+    /**
+     * @param allowNewInstructions Determina se o programa poderá usar as novas instruções primitivas.
+     */
+    function createProgram(allowNewInstructions: boolean): Program | undefined {
         clearErrorMessages();
 
         const code: string = editor.session.getValue();
@@ -372,6 +410,7 @@ function main() {
         }
         else {
             const walker = new Listener();
+            walker.allowNewInstructions(allowNewInstructions);
             ParseTreeWalker.DEFAULT.walk(walker, tree);
             if (walker.errors.length > 0) {
                 showErrors(editor, messageArea, walker.errors);
@@ -383,7 +422,7 @@ function main() {
     }
 
     function compile(): NormaMono | string[] {
-        const program = createProgram();
+        const program = createProgram(allowNewInstructions);
         if (program) {
             if (program.main !== undefined) {
                 if (program.main.block.instructions.length === 0) {
@@ -400,9 +439,9 @@ function main() {
         return ["Programa não definido"];
     };
 
-    function setTheme(theme: string) {
+    function setTheme(editor: Ace.Editor, theme: string = "cloud_editor_dark") {
         const fullPath = "ace/theme/" + theme;
-        selectedTheme = fullPath;
+        const selectedTheme = fullPath;
         editor.setTheme(selectedTheme);
     }
 }
@@ -498,7 +537,7 @@ function getLocalStorage(key: string) {
     try {
         const item = JSON.parse(itemStr);
         if (Date.now() > item.expiry) {
-            localStorage.clear();
+            localStorage.removeItem(item);
             return null;
         }
         return item.value;

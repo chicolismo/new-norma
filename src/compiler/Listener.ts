@@ -21,6 +21,11 @@ export class Listener extends NormaListener {
     private instructions: Inst[] = [];
     private instructionsPositions: [number, number][] = [];
     public errors: ParserError[] = [];
+    public newInstructionsAllowed: boolean = true;
+
+    public allowNewInstructions(value: boolean): void {
+        this.newInstructionsAllowed = value;
+    }
 
     public override exitDefMain = (ctx: DefMainContext): void => {
         if (this.instructions.length === 0) {
@@ -70,6 +75,21 @@ export class Listener extends NormaListener {
     };
 
     public override exitSetRegister = (ctx: SetRegisterContext): void => {
+        if (!this.newInstructionsAllowed) {
+            const token = ctx.Arrow().symbol;
+            if (token) {
+                const registers = ctx.register();
+                const r1 = registers[0].getText();
+                const r2 = registers[1].getText();
+                const message = `Instrução ${r1} <- ${r2} está desabilitada`;
+                this.errors.push({
+                    line: token.line,
+                    column: token.column,
+                    message: message,
+                });
+            }
+        }
+
         const registers = ctx.register();
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
@@ -83,6 +103,21 @@ export class Listener extends NormaListener {
     };
 
     public override exitSetRegisterLen = (ctx: SetRegisterLenContext): void => { 
+        if (!this.newInstructionsAllowed) {
+            const token = ctx.Len().symbol;
+            if (token) {
+                const registers = ctx.register();
+                const r1 = registers[0].getText();
+                const r2 = registers[1].getText();
+                const message = `Instrução ${r1} <- #${r2} está desabilitada`;
+                this.errors.push({
+                    line: token.line,
+                    column: token.column,
+                    message: message,
+                });
+            }
+        }
+
         const registers = ctx.register();
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
@@ -95,6 +130,19 @@ export class Listener extends NormaListener {
     }
 
     public override exitSetNumber = (ctx: SetNumberContext): void => {
+        if (!this.newInstructionsAllowed) {
+            const token = ctx.Arrow().symbol;
+            if (token) {
+                const r1 = ctx.register().getText();
+                const n = ctx.Number().getText();
+                const message = `Instrução ${r1} <- ${n} está desabilitada`;
+                this.errors.push({
+                    line: token.line,
+                    column: token.column,
+                    message: message,
+                });
+            }
+        }
         const regArg = this.getRegArg(ctx.register());
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
@@ -112,6 +160,19 @@ export class Listener extends NormaListener {
     };
 
     public override exitSetArray = (ctx: SetArrayContext): void => {
+        if (!this.newInstructionsAllowed) {
+            const token = ctx.Arrow().symbol;
+            if (token) {
+                const r1 = ctx.register().getText();
+                const array = ctx.arrayLiteral().getText();
+                const message = `Instrução ${r1} <- ${array} está desabilitada`;
+                this.errors.push({
+                    line: token.line,
+                    column: token.column,
+                    message: message,
+                });
+            }
+        }
         const regArg = this.getRegArg(ctx.register());
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
@@ -129,6 +190,19 @@ export class Listener extends NormaListener {
     };
 
     public override exitSetArrayLen = (ctx: SetArrayLenContext): void => {
+        if (!this.newInstructionsAllowed) {
+            const token = ctx.Len().symbol;
+            if (token) {
+                const r1 = ctx.register().getText();
+                const array = ctx.arrayLiteral().getText();
+                const message = `Instrução ${r1} <- #${array} está desabilitada`;
+                this.errors.push({
+                    line: token.line,
+                    column: token.column,
+                    message: message,
+                });
+            }
+        }
         const regArg = this.getRegArg(ctx.register());
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());

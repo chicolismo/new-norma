@@ -11,7 +11,7 @@
     <meta name="source" content="https://github.com/chicolismo/new-norma">
 </head>
 
-<body>
+<body data-new-instructions="true">
     <div class="container">
         <header class="toolbar">
             <h1>Simulador NORMA</h1>
@@ -35,9 +35,15 @@
                 </span>
             </button>
 
-            <div class="buttons">
 
+            <div class="buttons">
                 <div id="editing-group" class="control-group">
+                    Usar novas instruções&nbsp;
+                    <button id="toggle-new-instructions-button" class="new-instructions-toggle" type="button" aria-label="Abilitar novas instruções" title="Abilita as novas instruções">
+                        <span class="new-instructions-toggle-track">
+                            <span class="new-instructions-toggle-thumb"></span>
+                        </span>
+                    </button>
                     <button accesskey="o" title="Abre um arquivo [Alt+Shift+O]" id="load-file">Load File</button>
                     <button accesskey="s" title="Salve o arquivo [Alt+Shift+S]" id="save-file">Save File</button>
                     <button id="compile" class="ok-button">Compile</button>
