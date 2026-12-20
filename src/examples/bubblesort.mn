@@ -1,7 +1,5 @@
 // bubblesort
 
-
-
 test isSmaller?(A, B) {
     1: do T1 <- A goto 2
     2: do T2 <- B goto 3

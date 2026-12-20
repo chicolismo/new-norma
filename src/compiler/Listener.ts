@@ -486,7 +486,7 @@ export class Listener extends NormaListener {
                 //console.log(indexing.register()?.indexing());
             }
         }
-        // console.log(regArg);
+        console.log(regArg);
         // console.log(ctx.getText(), regArg);
         // console.log(regArg);
         return regArg;

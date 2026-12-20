@@ -529,7 +529,15 @@ function buildRegFun(matches: Matches): (reg: RegArg) => RegArg {
     // NOTE: Tem que retornar arg
     const f = (x: RegArg): RegArg => {
         if (x.indexing) {
-            x.indexing = mapIndexing(x.indexing, matches);
+            // x.indexing = mapIndexing(x.indexing, matches);
+            x.indexing = x.indexing.map(idx => {
+                if (idx.type === 'regArg') {
+                    return buildRegFun(matches)(idx);
+                }
+                else {
+                    return idx;
+                }
+            });
         }
         if (x.registerName === param.registerName) {
             if (x.indexing) {
@@ -555,24 +563,27 @@ function buildRegFun(matches: Matches): (reg: RegArg) => RegArg {
     return f;
 }
 
-function mapIndexing(indexing: Indexing[], matches: Matches) : Indexing[] {
-    return indexing.map(idx => {
-        if (idx.type === 'regArg') {
-            for (const [param, arg] of matches) {
-                if (idx.registerName === param.registerName) {
-                    idx.registerName = arg.registerName;
-                    if (idx.indexing) {
-                        idx.indexing = mapIndexing(idx.indexing, matches);
-                    }
-                }
-            }
-            return idx;
-        }
-        else {
-            return idx;
-        }
-    });
-}
+// function mapIndexing(indexing: Indexing[], matches: Matches) : Indexing[] {
+//     return indexing.map(idx => {
+//         if (idx.type === 'regArg') {
+//             for (const [param, arg] of matches) {
+//                 if (idx.registerName === param.registerName) {
+//                     if (idx.indexing) {
+//                         idx.indexing = mapIndexing(idx.indexing, matches);
+//                         idx.registerName = arg.registerName;
+//                         if (arg.indexing) {
+//                             idx.indexing = arg.indexing.concat(idx.indexing);
+//                         }
+//                     }
+//                 }
+//             }
+//             return idx;
+//         }
+//         else {
+//             return idx;
+//         }
+//     });
+// }
 
 function queryOut1(inl: Label, list: Inst[]): Label {
     const inst = list.find(i => instLabel(i) === inl);
