@@ -51,6 +51,10 @@ body {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+.turtle:after {
+    content: " ";
+}
+
 /* Override color-scheme on body when light theme is active */
 body[data-theme="light"] {
     color-scheme: light;
@@ -346,6 +350,7 @@ main.result-area {
     border: 1px solid var(--border-color);
     overflow: hidden;
     box-shadow: var(--shadow-editor);
+    font-size: var(--font-mono-size);
 }
 
 /* Side Panels */
@@ -433,16 +438,17 @@ main.result-area {
     #editor,
     #result {
         height: 55vh;
+        font-size: calc(var(--font-mono-size) * 0.8)rem;
     }
 }
 
-.ace_editor .ace_numeric {
-    color: red;
-}
+/* .ace_editor .ace_numeric { */
+/*     color: red; */
+/* } */
 
-.ace_editor .ace_register-name {
-    color: rgb(90% 45% 20%);
-}
+/* .ace_editor .ace_register-name { */
+/*     color: rgb(90% 45% 20%); */
+/* } */
 
 .noselection .ace_marker-layer .ace_selection {
     background: transparent;

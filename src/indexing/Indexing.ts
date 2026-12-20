@@ -1,10 +1,10 @@
 import { regGet, regSet, regToNat } from "../compiler/NormaMono";
-//import { primes } from "../utils/Primes";
+// import { primes } from "../utils/Primes";
 
 type Nat = bigint;
 type RegVal = Nat | RegVal[];
 type Index = number | Nat;
-type GetResult = { reg: Register, value: RegVal };
+type GetResult = { reg: Register; value: RegVal };
 // const ONE: Nat = 1n;
 const ZERO: Nat = 0n;
 
@@ -31,7 +31,7 @@ class Register {
     value: RegVal;
 
     constructor(value: RegVal | string) {
-        if (typeof value === 'string') {
+        if (typeof value === "string") {
             this.value = makeArray(value);
         }
         else {

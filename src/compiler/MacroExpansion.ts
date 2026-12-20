@@ -1,4 +1,4 @@
-import type { Block, Macro, Program, Inst, Label, RegParam, RegArg, Indexing } from "./Ast";
+import type { Block, Indexing, Inst, Label, Macro, Program, RegArg, RegParam } from "./Ast";
 
 import { zip } from "./Utils";
 
@@ -7,10 +7,10 @@ const clone = structuredClone;
 // let macroExpansionErrors: string[] = [];
 
 function isMatch(macro: Macro, inst: Inst): boolean {
-    return ((macro.type === 'macroOp' && inst.type === 'callOp') ||
-        (macro.type === 'macroTest' && inst.type === 'callTest')) &&
-        (macro.name === inst.name) &&
-        (macro.params.length === inst.args.length);
+    return ((macro.type === "macroOp" && inst.type === "callOp")
+        || (macro.type === "macroTest" && inst.type === "callTest"))
+        && (macro.name === inst.name)
+        && (macro.params.length === inst.args.length);
 }
 
 /*
@@ -35,8 +35,8 @@ function instLabel(inst: Inst): Label {
 
 function instOutLabel1(inst: Inst): Label {
     switch (inst.type) {
-        case 'zero':
-        case 'callTest':
+        case "zero":
+        case "callTest":
             return inst.ifTrue;
         default:
             return inst.next;
@@ -45,8 +45,8 @@ function instOutLabel1(inst: Inst): Label {
 
 function instOutLabel2(inst: Inst): Label {
     switch (inst.type) {
-        case 'zero':
-        case 'callTest':
+        case "zero":
+        case "callTest":
             return inst.ifFalse;
         default:
             return inst.next;
@@ -59,8 +59,8 @@ function mapLabels(f: (label: Label) => Label, list: Inst[]): Inst[] {
         const newInst = clone(inst);
         newInst.label = f(newInst.label);
         switch (newInst.type) {
-            case 'zero':
-            case 'callTest': {
+            case "zero":
+            case "callTest": {
                 newInst.ifTrue = f(newInst.ifTrue);
                 newInst.ifFalse = f(newInst.ifFalse);
                 break;
@@ -69,117 +69,117 @@ function mapLabels(f: (label: Label) => Label, list: Inst[]): Inst[] {
                 newInst.next = f(newInst.next);
         }
         mappedInstructions.push(newInst);
-    //     switch (inst.type) {
-    //         case 'zero': {
-    //             const newInst : Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'zero',
-    //                 regArg: clone(inst.regArg),
-    //                 ifTrue: f(inst.ifTrue),
-    //                 ifFalse: f(inst.ifFalse),
-    //             };
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'callTest': {
-    //             const newInst : Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'callTest',
-    //                 name: inst.name,
-    //                 args: clone(inst.args),
-    //                 ifTrue: f(inst.ifTrue),
-    //                 ifFalse: f(inst.ifFalse),
-    //             };
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'inc': {
-    //             const newInst : Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'inc',
-    //                 regArg: clone(inst.regArg),
-    //                 next: f(inst.next),
-    //             };
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'dec': {
-    //             const newInst : Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'dec',
-    //                 regArg: clone(inst.regArg),
-    //                 next: f(inst.next),
-    //             };
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'add': {
-    //             const newInst : Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'add',
-    //                 regArg: clone(inst.regArg),
-    //                 num: clone(inst.num),
-    //                 next: f(inst.next),
-    //             };
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'sub': {
-    //             const newInst : Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'sub',
-    //                 regArg: clone(inst.regArg),
-    //                 num: clone(inst.num),
-    //                 next: f(inst.next),
-    //             };
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'setArray': {
-    //             const newInst: Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'setArray',
-    //                 regArg: clone(inst.regArg),
-    //                 value: clone(inst.value),
-    //                 next: f(inst.next),
-    //             }
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'setRegister': {
-    //             const newInst: Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'setRegister',
-    //                 regArg: clone(inst.regArg),
-    //                 value: clone(inst.value),
-    //                 next: f(inst.next),
-    //             }
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'setNumber': {
-    //             const newInst: Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'setNumber',
-    //                 regArg: clone(inst.regArg),
-    //                 value: clone(inst.value),
-    //                 next: f(inst.next),
-    //             }
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //         case 'callOp': {
-    //             const newInst: Inst = {
-    //                 label: f(inst.label),
-    //                 type: 'callOp',
-    //                 name: inst.name,
-    //                 args: clone(inst.args),
-    //                 next: f(inst.next),
-    //             }
-    //             mappedInstructions.push(newInst);
-    //             break;
-    //         }
-    //     }
+        //     switch (inst.type) {
+        //         case 'zero': {
+        //             const newInst : Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'zero',
+        //                 regArg: clone(inst.regArg),
+        //                 ifTrue: f(inst.ifTrue),
+        //                 ifFalse: f(inst.ifFalse),
+        //             };
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'callTest': {
+        //             const newInst : Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'callTest',
+        //                 name: inst.name,
+        //                 args: clone(inst.args),
+        //                 ifTrue: f(inst.ifTrue),
+        //                 ifFalse: f(inst.ifFalse),
+        //             };
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'inc': {
+        //             const newInst : Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'inc',
+        //                 regArg: clone(inst.regArg),
+        //                 next: f(inst.next),
+        //             };
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'dec': {
+        //             const newInst : Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'dec',
+        //                 regArg: clone(inst.regArg),
+        //                 next: f(inst.next),
+        //             };
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'add': {
+        //             const newInst : Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'add',
+        //                 regArg: clone(inst.regArg),
+        //                 num: clone(inst.num),
+        //                 next: f(inst.next),
+        //             };
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'sub': {
+        //             const newInst : Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'sub',
+        //                 regArg: clone(inst.regArg),
+        //                 num: clone(inst.num),
+        //                 next: f(inst.next),
+        //             };
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'setArray': {
+        //             const newInst: Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'setArray',
+        //                 regArg: clone(inst.regArg),
+        //                 value: clone(inst.value),
+        //                 next: f(inst.next),
+        //             }
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'setRegister': {
+        //             const newInst: Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'setRegister',
+        //                 regArg: clone(inst.regArg),
+        //                 value: clone(inst.value),
+        //                 next: f(inst.next),
+        //             }
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'setNumber': {
+        //             const newInst: Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'setNumber',
+        //                 regArg: clone(inst.regArg),
+        //                 value: clone(inst.value),
+        //                 next: f(inst.next),
+        //             }
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //         case 'callOp': {
+        //             const newInst: Inst = {
+        //                 label: f(inst.label),
+        //                 type: 'callOp',
+        //                 name: inst.name,
+        //                 args: clone(inst.args),
+        //                 next: f(inst.next),
+        //             }
+        //             mappedInstructions.push(newInst);
+        //             break;
+        //         }
+        //     }
     }
     return mappedInstructions;
 }
@@ -191,98 +191,99 @@ function mapRegs(f: (reg: RegArg) => RegArg, list: Inst[]): Inst[] {
 
     for (const inst of list) {
         switch (inst.type) {
-            case 'setRegister': {
+            case "setRegister": {
                 const newInst: Inst = {
-                    type: 'setRegister',
+                    type: "setRegister",
                     label: inst.label,
                     regArg: f(inst.regArg),
                     value: f(inst.value),
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'setRegisterLen': {
+            case "setRegisterLen": {
                 const newInst: Inst = {
-                    type: 'setRegisterLen',
+                    type: "setRegisterLen",
                     label: inst.label,
                     regArg: f(inst.regArg),
                     value: f(inst.value),
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'setArray': {
+            case "setArray": {
                 const newInst: Inst = {
-                    type: 'setArray',
+                    type: "setArray",
                     label: inst.label,
                     regArg: f(inst.regArg),
                     value: clone(inst.value),
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'setArrayLen': {
+            case "setArrayLen": {
                 const newInst: Inst = {
-                    type: 'setArrayLen',
+                    type: "setArrayLen",
                     label: inst.label,
                     regArg: f(inst.regArg),
                     value: clone(inst.value),
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'setNumber': {
+            case "setNumber": {
                 const newInst: Inst = {
-                    type: 'setNumber',
+                    type: "setNumber",
                     label: inst.label,
                     regArg: f(inst.regArg),
                     value: clone(inst.value),
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'sub':
-            case 'add': {
-                const newInst : Inst = {
+            case "sub":
+            case "add": {
+                const newInst: Inst = {
                     label: inst.label,
                     type: inst.type,
-                    regArg : f(inst.regArg),
+                    regArg: f(inst.regArg),
                     num: inst.num,
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'dec':
-            case 'inc': {
-                const newInst : Inst = {
+            case "dec":
+            case "inc": {
+                const newInst: Inst = {
                     label: inst.label,
                     type: inst.type,
-                    regArg : f(inst.regArg),
+                    regArg: f(inst.regArg),
                     next: inst.next,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
-            case 'zero': { const newInst: Inst = {
+            case "zero": {
+                const newInst: Inst = {
                     label: inst.label,
-                    type: 'zero',
+                    type: "zero",
                     regArg: f(inst.regArg),
                     ifTrue: inst.ifTrue,
                     ifFalse: inst.ifFalse,
-                }
+                };
                 instructions.push(newInst);
                 break;
             }
 
-            case 'callOp': {
+            case "callOp": {
                 const newInst: Inst = {
-                    type: 'callOp',
+                    type: "callOp",
                     name: inst.name,
                     label: inst.label,
                     args: inst.args.map(f),
@@ -291,9 +292,9 @@ function mapRegs(f: (reg: RegArg) => RegArg, list: Inst[]): Inst[] {
                 instructions.push(newInst);
                 break;
             }
-            case 'callTest': {
+            case "callTest": {
                 const newInst: Inst = {
-                    type: 'callTest',
+                    type: "callTest",
                     name: inst.name,
                     label: inst.label,
                     args: inst.args.map(f),
@@ -366,8 +367,8 @@ function outLabels(list: Inst[]): Label[] {
     const labels: Label[] = [];
     for (const inst of list) {
         switch (inst.type) {
-            case 'callTest':
-            case 'zero': {
+            case "callTest":
+            case "zero": {
                 labels.push(inst.ifTrue);
                 labels.push(inst.ifFalse);
                 break;
@@ -431,8 +432,8 @@ function matchedInsts(macro: Macro, insts: Inst[]): [Inst, Matches][] {
     const res: [Inst, Matches][] = [];
     for (const inst of insts) {
         switch (inst.type) {
-            case 'callTest':
-            case 'callOp': {
+            case "callTest":
+            case "callOp": {
                 if (isMatch(macro, inst)) {
                     // if (macro.name === 'sum') {
                     // console.log("MatchedInsts Macro", macro.params)
@@ -472,8 +473,11 @@ function combineMacro(macro: Macro, b: Block): Block {
     // for (const [instruction, matches] of ms.reverse()) {
     //     newInstructions = insertExpansion(macro, instruction, matches, newInstructions);
     // }
-    
-    const newInstructions: Inst[] = ms.reduceRight((acc, [inst, match]) => insertExpansion(macro, inst, match, acc), instList);
+
+    const newInstructions: Inst[] = ms.reduceRight(
+        (acc, [inst, match]) => insertExpansion(macro, inst, match, acc),
+        instList,
+    );
     const labels: Label[] = ms.map(y => instLabel(y[0]));
     const newLabel: Label = isMember(blockLabel, labels) ? blockLabel + "." + macroLabel : blockLabel;
 
@@ -490,7 +494,7 @@ export function expandMacros(prog: Program): Block {
         return monoBlock;
     }
     else {
-        return { label: '<no-label>', instructions: [] };
+        return { label: "<no-label>", instructions: [] };
     }
 }
 
@@ -517,7 +521,6 @@ const identity = (x: any): any => x;
 //     return result;
 // }
 
-
 // TODO: Refatorar isto para resolver problemas de registradores com indexação
 function buildRegFun(matches: Matches): (reg: RegArg) => RegArg {
     if (isEmpty(matches)) {
@@ -531,7 +534,7 @@ function buildRegFun(matches: Matches): (reg: RegArg) => RegArg {
         if (x.indexing) {
             // x.indexing = mapIndexing(x.indexing, matches);
             x.indexing = x.indexing.map(idx => {
-                if (idx.type === 'regArg') {
+                if (idx.type === "regArg") {
                     return buildRegFun(matches)(idx);
                 }
                 else {
@@ -603,14 +606,14 @@ function insertExpansion(macro: Macro, i: Inst, m: Matches, l: Inst[]): Inst[] {
     const ldel = l.filter(a => instLabel(a) !== inl);
 
     const lnew = mapLabels((s: Label) => {
-        return s === inl ? inl + '.' + mr : s;
+        return s === inl ? inl + "." + mr : s;
     }, ldel);
 
     const finals = finalLabels(ml);
 
     let mlnew: Inst[] = [];
 
-    if (tp === 'macroOp') {
+    if (tp === "macroOp") {
         mlnew = mapLabels(s => {
             if (isMember(s, finals)) {
                 return out1;
@@ -620,13 +623,13 @@ function insertExpansion(macro: Macro, i: Inst, m: Matches, l: Inst[]): Inst[] {
             }
         }, ml);
     }
-    else if (tp === 'macroTest') {
+    else if (tp === "macroTest") {
         mlnew = mapLabels(s => {
             if (isMember(s, finals)) {
-                if (s === 'true') {
+                if (s === "true") {
                     return out1;
                 }
-                else if (s === 'false') {
+                else if (s === "false") {
                     return out2;
                 }
                 else {
@@ -638,13 +641,13 @@ function insertExpansion(macro: Macro, i: Inst, m: Matches, l: Inst[]): Inst[] {
                 }
             }
             else {
-                return inl + '.' + s;
+                return inl + "." + s;
             }
         }, ml);
     }
     // console.log("match", m);
     const mlsubs = mapRegs(buildRegFun(m), mlnew);
-    
+
     // const mlsubs: Inst[] = [];
     // for (const inst of mlnew) {
     //     const newInst = replaceMatches(inst, m);
@@ -657,10 +660,10 @@ function insertExpansion(macro: Macro, i: Inst, m: Matches, l: Inst[]): Inst[] {
 }
 
 function labelCompare(a: Label, b: Label): number {
-    const xs = a.split('.').map(tryConvertToInt);
-    const ys = b.split('.').map(tryConvertToInt);
+    const xs = a.split(".").map(tryConvertToInt);
+    const ys = b.split(".").map(tryConvertToInt);
     const res = zip(xs, ys).map(([x, y]) => {
-        if (typeof (x) === 'number' && typeof (y) === 'number') {
+        if (typeof x === "number" && typeof y === "number") {
             return x - y;
         }
         else {

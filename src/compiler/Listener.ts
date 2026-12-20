@@ -1,15 +1,34 @@
 // Imports {{{
-import type { RegVal } from "./NormaMono";
-import type { Block, Inst, Macro, Program, Label, Main, RegArg, ConstArg, RegParam, Indexing, ArrayArg, } from "./Ast";
-import type { ArgsContext, DefMainContext, DefOperationContext, DefTestContext, SetArrayLenContext, SetRegisterLenContext } from "./NormaParser";
-import { NormaListener } from "./NormaListener";
-import {
-    AddRegisterContext, ArrayLiteralContext, CallCommandContext, CallTestContext, DecRegisterContext, DefinitionsContext,
-    IfZeroContext, IncRegisterContext, LabelContext, RegisterContext, SetArrayContext, SetNumberContext, SetRegisterContext,
-    SubRegisterContext, TargetContext
-} from "./NormaParser";
-import { type ParserError } from "./ErrorListener";
 import type { ParserRuleContext } from "antlr4ng";
+import type { ArrayArg, Block, ConstArg, Indexing, Inst, Label, Macro, Main, Program, RegArg, RegParam } from "./Ast";
+import { type ParserError } from "./ErrorListener";
+import { NormaListener } from "./NormaListener";
+import type { RegVal } from "./NormaMono";
+import type {
+    ArgsContext,
+    DefMainContext,
+    DefOperationContext,
+    DefTestContext,
+    SetArrayLenContext,
+    SetRegisterLenContext,
+} from "./NormaParser";
+import {
+    AddRegisterContext,
+    ArrayLiteralContext,
+    CallCommandContext,
+    CallTestContext,
+    DecRegisterContext,
+    DefinitionsContext,
+    IfZeroContext,
+    IncRegisterContext,
+    LabelContext,
+    RegisterContext,
+    SetArrayContext,
+    SetNumberContext,
+    SetRegisterContext,
+    SubRegisterContext,
+    TargetContext,
+} from "./NormaParser";
 // }}}
 
 export class Listener extends NormaListener {
@@ -34,8 +53,8 @@ export class Listener extends NormaListener {
                 this.errors.push({
                     line: token.line,
                     column: token.column,
-                    message: "A 'main' não pode ser vazia"
-                })
+                    message: "A 'main' não pode ser vazia",
+                });
             }
             this.hasMain = false;
             this.main = undefined;
@@ -50,17 +69,17 @@ export class Listener extends NormaListener {
     public override exitDefOperation = (ctx: DefOperationContext): void => {
         const name = ctx.Id().getText();
         const params: RegParam[] = ctx.params().paramName().map(n => {
-            return { type: 'regParam', registerName: n.getText() }
+            return { type: "regParam", registerName: n.getText() };
         });
         const block: Block = this.getBlock();
-        const macro: Macro = { type: 'macroOp', name: name, params: params, block: block };
+        const macro: Macro = { type: "macroOp", name: name, params: params, block: block };
         this.addMacro(macro, ctx);
     };
 
     public override exitDefTest = (ctx: DefTestContext): void => {
         const name = ctx.Id().getText();
         const params: RegParam[] = ctx.params().paramName().map(n => {
-            return { type: "regParam", registerName: n.getText() }
+            return { type: "regParam", registerName: n.getText() };
         });
 
         // ================================================================================
@@ -70,7 +89,7 @@ export class Listener extends NormaListener {
         // ================================================================================
         this.checkFinalLabels();
 
-        const macro: Macro = { type: 'macroTest', name: name, params: params, block: this.getBlock() };
+        const macro: Macro = { type: "macroTest", name: name, params: params, block: this.getBlock() };
         this.addMacro(macro, ctx);
     };
 
@@ -96,13 +115,17 @@ export class Listener extends NormaListener {
         const regArg = this.getRegArg(registers[0]);
         const value = this.getRegArg(registers[1]);
         const inst: Inst = {
-            type: 'setRegister', label: label, regArg: regArg, value: value, next: nextLabel
+            type: "setRegister",
+            label: label,
+            regArg: regArg,
+            value: value,
+            next: nextLabel,
         };
         this.pushInstruction(inst, ctx);
-        //this.instructions.push(inst);
+        // this.instructions.push(inst);
     };
 
-    public override exitSetRegisterLen = (ctx: SetRegisterLenContext): void => { 
+    public override exitSetRegisterLen = (ctx: SetRegisterLenContext): void => {
         if (!this.newInstructionsAllowed) {
             const token = ctx.Len().symbol;
             if (token) {
@@ -124,10 +147,14 @@ export class Listener extends NormaListener {
         const regArg = this.getRegArg(registers[0]);
         const value = this.getRegArg(registers[1]);
         const inst: Inst = {
-            type: 'setRegisterLen', label: label, regArg: regArg, value: value, next: nextLabel
+            type: "setRegisterLen",
+            label: label,
+            regArg: regArg,
+            value: value,
+            next: nextLabel,
         };
         this.pushInstruction(inst, ctx);
-    }
+    };
 
     public override exitSetNumber = (ctx: SetNumberContext): void => {
         if (!this.newInstructionsAllowed) {
@@ -147,9 +174,9 @@ export class Listener extends NormaListener {
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
         const num = BigInt(ctx.Number().getText());
-        const constArg: ConstArg = { type: 'constArg', constant: BigInt(num) };
+        const constArg: ConstArg = { type: "constArg", constant: BigInt(num) };
         const inst: Inst = {
-            type: 'setNumber',
+            type: "setNumber",
             label: label,
             regArg: regArg,
             value: constArg,
@@ -177,9 +204,9 @@ export class Listener extends NormaListener {
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
         const arrayValue: RegVal[] = this.getArrayArg(ctx.arrayLiteral());
-        const arrayArg: ArrayArg = { type: 'arrayArg', constant: arrayValue };
+        const arrayArg: ArrayArg = { type: "arrayArg", constant: arrayValue };
         const inst: Inst = {
-            type: 'setArray',
+            type: "setArray",
             label: label,
             regArg: regArg,
             value: arrayArg,
@@ -207,9 +234,9 @@ export class Listener extends NormaListener {
         const label = this.getLabelText(ctx.label());
         const nextLabel = this.getTargetText(ctx.target());
         const arrayValue: RegVal[] = this.getArrayArg(ctx.arrayLiteral());
-        const arrayArg: ArrayArg = { type: 'arrayArg', constant: arrayValue };
+        const arrayArg: ArrayArg = { type: "arrayArg", constant: arrayValue };
         const inst: Inst = {
-            type: 'setArrayLen',
+            type: "setArrayLen",
             label: label,
             regArg: regArg,
             value: arrayArg,
@@ -225,8 +252,8 @@ export class Listener extends NormaListener {
         const argsContext: ArgsContext = ctx.args();
         const args = argsContext.argName().map(argName => {
             return this.getRegArg(argName.register());
-        })
-        const inst: Inst = { type: 'callOp', label: label, name: name, args: args, next: nextLabel };
+        });
+        const inst: Inst = { type: "callOp", label: label, name: name, args: args, next: nextLabel };
 
         // Testa se a instrução contém erros
         this.isValidInstruction(inst, ctx);
@@ -243,7 +270,7 @@ export class Listener extends NormaListener {
         });
         const ifTrue = this.getTargetText(ctx.target()[0]);
         const ifFalse = this.getTargetText(ctx.target()[1]);
-        const inst: Inst = { type: 'callTest', label: label, name: name, args: args, ifTrue: ifTrue, ifFalse: ifFalse };
+        const inst: Inst = { type: "callTest", label: label, name: name, args: args, ifTrue: ifTrue, ifFalse: ifFalse };
 
         if (this.isValidInstruction(inst, ctx)) {
             this.pushInstruction(inst, ctx);
@@ -256,7 +283,7 @@ export class Listener extends NormaListener {
         const targets: TargetContext[] = ctx.target();
         const ifTrue = this.getTargetText(targets[0]);
         const ifFalse = this.getTargetText(targets[1]);
-        const inst: Inst = { type: 'zero', label: label, regArg: regArg, ifTrue: ifTrue, ifFalse: ifFalse };
+        const inst: Inst = { type: "zero", label: label, regArg: regArg, ifTrue: ifTrue, ifFalse: ifFalse };
         this.pushInstruction(inst, ctx);
     };
 
@@ -264,7 +291,7 @@ export class Listener extends NormaListener {
         const label = this.getLabelText(ctx.label());
         const regArg = this.getRegArg(ctx.register());
         const nextLabel: Label = this.getTargetText(ctx.target());
-        const inst: Inst = { type: 'inc', label: label, regArg: regArg, next: nextLabel };
+        const inst: Inst = { type: "inc", label: label, regArg: regArg, next: nextLabel };
         this.pushInstruction(inst, ctx);
     };
 
@@ -272,7 +299,7 @@ export class Listener extends NormaListener {
         const label = this.getLabelText(ctx.label());
         const regArg: RegArg = this.getRegArg(ctx.register());
         const nextLabel: Label = this.getTargetText(ctx.target());
-        const inst: Inst = { type: 'dec', label: label, regArg: regArg, next: nextLabel };
+        const inst: Inst = { type: "dec", label: label, regArg: regArg, next: nextLabel };
         this.pushInstruction(inst, ctx);
     };
 
@@ -282,7 +309,7 @@ export class Listener extends NormaListener {
         const num = BigInt(ctx.Number().getText());
         const constArg: ConstArg = { type: "constArg", constant: BigInt(num) };
         const nextLabel: Label = this.getTargetText(ctx.target());
-        const inst: Inst = { type: 'add', label: label, regArg: regArg, num: constArg, next: nextLabel };
+        const inst: Inst = { type: "add", label: label, regArg: regArg, num: constArg, next: nextLabel };
         this.pushInstruction(inst, ctx);
     };
 
@@ -292,7 +319,7 @@ export class Listener extends NormaListener {
         const num = BigInt(ctx.Number().getText());
         const constArg: ConstArg = { type: "constArg", constant: BigInt(num) };
         const nextLabel: Label = this.getTargetText(ctx.target());
-        const inst: Inst = { type: 'sub', label: label, regArg: reg, num: constArg, next: nextLabel };
+        const inst: Inst = { type: "sub", label: label, regArg: reg, num: constArg, next: nextLabel };
         this.pushInstruction(inst, ctx);
     };
 
@@ -303,11 +330,11 @@ export class Listener extends NormaListener {
         this.program = {
             main: this.main,
             macros: this.macros,
-        }
+        };
     };
 
     public getBlock(): Block {
-        const block: Block = { label: this.instructions[0].label, instructions: this.instructions }
+        const block: Block = { label: this.instructions[0].label, instructions: this.instructions };
         this.instructions = [];
         this.instructionsPositions = [];
         return block;
@@ -315,10 +342,10 @@ export class Listener extends NormaListener {
 
     private getTargetText(target: TargetContext): Label {
         if (target.True()) {
-            return 'true';
+            return "true";
         }
         else if (target.False()) {
-            return 'false';
+            return "false";
         }
         return this.getLabelText(target.label()!);
     }
@@ -336,7 +363,6 @@ export class Listener extends NormaListener {
         // Se houver mais de uma macro com o mesmo nome, temos que
         // verificar que têm o número de parâmetros **diferentes**.
         if (sameName.length > 0) {
-
             // É erro se já houver uma macro com o mesmo nome e número de parâmetros
             for (const m of sameName) {
                 if (m.params.length === macro.params.length) {
@@ -377,7 +403,7 @@ export class Listener extends NormaListener {
 
     private isValidInstruction(inst: Inst, ctx: ParserRuleContext): boolean {
         let isValid = true;
-        if (inst.type === 'callOp' || inst.type === 'callTest') {
+        if (inst.type === "callOp" || inst.type === "callTest") {
             let message = "";
 
             // Existem macros com o mesmo nome?
@@ -388,29 +414,31 @@ export class Listener extends NormaListener {
                 message = `macro ${inst.name} não definida`;
             }
             else {
-
                 // Macros com o mesmo tipo?
-                const sameType = macros.filter(m => m.type === (inst.type === 'callOp' ? 'macroOp' : 'macroTest'));
+                const sameType = macros.filter(m => m.type === (inst.type === "callOp" ? "macroOp" : "macroTest"));
 
                 if (sameType.length === 0) {
                     isValid = false;
-                    message = 'tipo de macro é incompatível';
+                    message = "tipo de macro é incompatível";
                 }
                 else {
-
                     // Macros com o mesmo número de parâmetros?
                     const sameArity = sameType.filter(m => m.params.length === inst.args.length);
 
                     if (sameArity.length === 0) {
                         isValid = false;
 
-                        const validArities = [... new Set(macros.map(m => m.params.length))].sort();
+                        const validArities = [...new Set(macros.map(m => m.params.length))].sort();
                         if (validArities.length === 1) {
-                            message = `aridade da macro ${inst.name} incorrenta: esperava ${validArities[0]}, recebeu ${inst.args.length}`;
+                            message = `aridade da macro ${inst.name} incorrenta: esperava ${
+                                validArities[0]
+                            }, recebeu ${inst.args.length}`;
                         }
                         else {
-                            const init = validArities.slice(0, validArities.length - 1).join(', ');
-                            message = `aridade da macro ${inst.name} incorrenta: esperava ${init + ' ou ' + validArities.at(-1)}, recebeu ${inst.args.length}`;
+                            const init = validArities.slice(0, validArities.length - 1).join(", ");
+                            message = `aridade da macro ${inst.name} incorrenta: esperava ${
+                                init + " ou " + validArities.at(-1)
+                            }, recebeu ${inst.args.length}`;
                         }
                     }
                 }
@@ -435,16 +463,16 @@ export class Listener extends NormaListener {
         for (let i = 0, len = this.instructions.length; i < len; ++i) {
             const inst = this.instructions[i];
             switch (inst.type) {
-                case 'zero':
-                case 'callTest': {
+                case "zero":
+                case "callTest": {
                     const out1 = inst.ifTrue;
-                    if (!inLabels.has(out1) && (out1 !== 'true' && out1 !== 'false')) {
+                    if (!inLabels.has(out1) && (out1 !== "true" && out1 !== "false")) {
                         const message = `rótulo "${out1}" não pode ser final, apenas 'true' ou 'false'`;
                         const instPos = this.instructionsPositions[i];
                         this.errors.push({ line: instPos[0], column: instPos[1], message: message });
                     }
                     const out2 = inst.ifFalse;
-                    if (!inLabels.has(out2) && (out2 !== 'true' && out2 !== 'false')) {
+                    if (!inLabels.has(out2) && (out2 !== "true" && out2 !== "false")) {
                         const message = `rótulo "${out2}" não pode ser final, apenas 'true' ou 'false'`;
                         const instPos = this.instructionsPositions[i];
                         this.errors.push({ line: instPos[0], column: instPos[1], message: message });
@@ -453,7 +481,7 @@ export class Listener extends NormaListener {
                 }
                 default: {
                     const next = inst.next;
-                    if (!inLabels.has(next) && (next !== 'true' && next !== 'false')) {
+                    if (!inLabels.has(next) && (next !== "true" && next !== "false")) {
                         const message = `rótulo "${next}" não pode ser final, apenas 'true' ou 'false'`;
                         const instPos = this.instructionsPositions[i];
                         this.errors.push({ line: instPos[0], column: instPos[1], message: message });
@@ -463,7 +491,6 @@ export class Listener extends NormaListener {
             }
         }
     }
-
 
     private getRegArg(ctx: RegisterContext): RegArg {
         const name = ctx.registerName().Register().getText();
@@ -483,7 +510,7 @@ export class Listener extends NormaListener {
                         regArg.indexing.push(this.getRegArg(reg));
                     }
                 }
-                //console.log(indexing.register()?.indexing());
+                // console.log(indexing.register()?.indexing());
             }
         }
         console.log(regArg);

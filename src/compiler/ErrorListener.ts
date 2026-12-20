@@ -1,12 +1,12 @@
 import { BaseErrorListener, DefaultErrorStrategy, Parser, RecognitionException, Recognizer, Token } from "antlr4ng";
-import { DefOperationContext, DefTestContext, ParamsContext, RegisterContext } from "./NormaParser";
 import { NormaLexer } from "./NormaLexer";
+import { DefOperationContext, DefTestContext } from "./NormaParser";
 
 export interface ParserError {
-    line: number,
-    column: number,
-    message: string,
-};
+    line: number;
+    column: number;
+    message: string;
+}
 
 export class ErrorListener extends BaseErrorListener {
     public errors: ParserError[] = [];
@@ -17,17 +17,19 @@ export class ErrorListener extends BaseErrorListener {
         line: number,
         charPositionInLine: number,
         msg: string,
-        _e: RecognitionException | null
+        _e: RecognitionException | null,
     ): void {
         const parserError: ParserError = { line: line, column: charPositionInLine, message: msg };
-
 
         // Caso o erro seja o uso de uma palavra reservada para o nome de uma
         // macro, enviar uma mensagem mais informativa.
         if (recognizer instanceof Parser) {
             const parser: Parser = recognizer as Parser;
             const ruleContext = parser.context;
-            if (ruleContext && (ruleContext instanceof DefTestContext) || (ruleContext instanceof DefOperationContext)) {
+            if (
+                ruleContext && (ruleContext instanceof DefTestContext)
+                || (ruleContext instanceof DefOperationContext)
+            ) {
                 const text = offendingSymbol?.text;
                 if (text) {
                     if (text[0].toUpperCase() === text[0]) {
@@ -44,7 +46,6 @@ export class ErrorListener extends BaseErrorListener {
         }
         this.errors.push(parserError);
     }
-
 }
 
 export class PortugueseErrorStrategy extends DefaultErrorStrategy {
@@ -77,11 +78,11 @@ export class PortugueseErrorStrategy extends DefaultErrorStrategy {
         // [NormaLexer.Number]: "número",
         [NormaLexer.Comment]: "comentário",
         [NormaLexer.WhiteSpace]: "espaço em branco",
-    }
+    };
 
     public override getTokenErrorDisplay(t: Token | null): string {
         if (!t) {
-            return '<sem token>';
+            return "<sem token>";
         }
         const result = PortugueseErrorStrategy.TOKEN_DISPLAY_NAME[t.type];
         if (result) {

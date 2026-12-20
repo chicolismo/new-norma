@@ -1,0 +1,22 @@
+{
+    "typescript": {
+        "nextControlFlowPosition": "nextLine",
+        "bracePosition": "sameLineUnlessHanging",
+        "indentWidth": 4
+    },
+    "json": {
+        "indentWidth": 4
+    },
+    "markup": {
+        "indentWidth": 4
+    },
+    "excludes": [
+        "**/node_modules",
+        "**/*-lock.json"
+    ],
+    "plugins": [
+        "npm:@dprint/typescript@0.104.2",
+        "npm:@dprint/json@0.28.3",
+        "npm:dprint-plugin-markup@0.28.0"
+    ]
+}

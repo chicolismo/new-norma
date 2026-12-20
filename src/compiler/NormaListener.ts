@@ -1,6 +1,4 @@
-
-import { ErrorNode, type ParseTreeListener, ParserRuleContext, TerminalNode } from "antlr4ng";
-
+import { ErrorNode, ParserRuleContext, type ParseTreeListener, TerminalNode } from "antlr4ng";
 
 import { DefinitionsContext } from "./NormaParser.js";
 import { DefinitionContext } from "./NormaParser.js";
@@ -31,7 +29,6 @@ import { RegisterNameContext } from "./NormaParser.js";
 import { RegisterContext } from "./NormaParser.js";
 import { IndexingContext } from "./NormaParser.js";
 import { TargetContext } from "./NormaParser.js";
-
 
 /**
  * This interface defines a complete listener for a parse tree produced by
@@ -358,4 +355,3 @@ export class NormaListener implements ParseTreeListener {
     enterEveryRule(_node: ParserRuleContext): void {}
     exitEveryRule(_node: ParserRuleContext): void {}
 }
-

@@ -1,5 +1,5 @@
 // import 'ace-builds/esm-resolver';
-import { ace, Ace } from "./editor";
+import { Ace, ace } from "./editor";
 import "ace-builds/src-noconflict/ext-searchbox";
 import "ace-builds/src-noconflict/theme-cloud_editor_dark";
 import "ace-builds/src-noconflict/keybinding-vim";
@@ -7,17 +7,17 @@ import "ace-builds/src-noconflict/keybinding-vim";
 import "ace-builds/src-noconflict/theme-textmate";
 import "./editor";
 import { instToString } from "./compiler/Utils";
-import './style.css';
-import { openFileDialog, saveFileDialog } from "./filedialogs";
-import { createEditor } from "./editor";
+import "./style.css";
 import { CharStream, CommonTokenStream, ParseTreeWalker } from "antlr4ng";
-import { NormaLexer } from "./compiler/NormaLexer";
-import { DefinitionsContext, NormaParser } from './compiler/NormaParser';
-import { Listener } from './compiler/Listener';
-import { NormaMono, type RegVal } from './compiler/NormaMono';
-import { ErrorListener, type ParserError } from "./compiler/ErrorListener";
-import { expandMacros } from "./compiler/MacroExpansion";
 import type { Program } from "./compiler/Ast";
+import { ErrorListener, type ParserError } from "./compiler/ErrorListener";
+import { Listener } from "./compiler/Listener";
+import { expandMacros } from "./compiler/MacroExpansion";
+import { NormaLexer } from "./compiler/NormaLexer";
+import { NormaMono, type RegVal } from "./compiler/NormaMono";
+import { DefinitionsContext, NormaParser } from "./compiler/NormaParser";
+import { createEditor } from "./editor";
+import { openFileDialog, saveFileDialog } from "./filedialogs";
 
 export { ace };
 
@@ -32,64 +32,6 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function main() {
-    const testProgram = `
-    operation clear(R1) {
-        1: if zero R1 then goto return else goto 2
-        2: do dec R1 goto 1
-    }
-
-    operation clear(R1, R2) {
-        1: do clear(R1) goto 2
-        2: do clear(R2) goto return
-    }
-
-    test isGreaterThanZero(R1) {
-        1: if zero R1 then goto true else goto false
-    }
-
-    operation copy(R1, R2) {
-        1: do clear(R2) goto 2
-        2: do clear(COPY1) goto 3
-
-        3: if zero R1 then goto 7 else goto 4
-        4: do inc R2 goto 5
-        5: do inc COPY1 goto 6
-        6: do dec R1 goto 3
-
-        7: if zero COPY1 then goto return else goto 8
-        8: do inc R1 goto 9
-        9: do dec COPY1 goto 7
-    }
-
-    operation sum(R1, R2) {
-        1: do copy(R1, C) goto 2
-        2: if zero C then goto return else goto 3
-        3: do dec C goto 4
-        4: do inc R2 goto 2
-    }
-
-    operation multiply(R1, R2) {
-        1: do clear(MUL) goto 2
-        2: if zero R2 then goto 5 else goto 3
-        3: do sum(R1, MUL) goto 4
-        4: do dec R2 goto 2
-        5: do copy(MUL, R2) goto return
-    }
-
-    operation cube(R1, R2) {
-        1: do copy(R1, CUBE1) goto 2
-        2: do multiply(R1, CUBE1) goto 3
-        3: do multiply(R1, CUBE1) goto 4
-        4: do copy(CUBE1, R2) goto return
-    }
-
-    main {
-        0: do X <- 8 goto 1
-        1: do copy(X, A) goto 2
-        2: do copy(X, B) goto 3
-        3: do multiply(B, A) goto 4
-        4: do Z <- X goto end
-    }`;
     const editor: Ace.Editor = createEditor("editor");
     editor.setOptions({ scrollPastEnd: 0.5 });
 
@@ -97,6 +39,7 @@ function main() {
 
     const doc: Document = document;
     const getById = doc.getElementById.bind(doc);
+    const turtle = doc.querySelector(".turtle") as HTMLSpanElement;
     const compileButton = getById("compile") as HTMLButtonElement;
     const loadFileButton = getById("load-file") as HTMLButtonElement;
     const saveFileButton = getById("save-file") as HTMLButtonElement;
@@ -104,25 +47,33 @@ function main() {
     const registerArea = getById("registers") as HTMLDivElement;
     const editingGroup = getById("editing-group") as HTMLDivElement;
     const runningGroup = getById("running-group") as HTMLDivElement;
-    const stepCountInput = getById("step-count-input") as HTMLInputElement
+    const stepCountRange = getById("step-count-range") as HTMLInputElement;
+    const stepCountInput = getById("step-count-input") as HTMLInputElement;
     const setXInput = getById("set-x-input") as HTMLInputElement;
     const setXButton = getById("set-x") as HTMLButtonElement;
     const editProgramButton = getById("edit-program") as HTMLButtonElement;
     const stepProgramButton = getById("step-program") as HTMLButtonElement;
-    const stepCountRange = getById("step-count-range") as HTMLInputElement;
     const runProgramButton = getById("run-program") as HTMLButtonElement;
     const stopProgramButton = getById("stop-program") as HTMLButtonElement;
     const resetProgramButton = getById("reset-program") as HTMLButtonElement;
     const toggleVimModeCheckBox = getById("toggle-vim-mode") as HTMLInputElement;
     const toggleVimModeButton = getById("toggle-vim-mode-button") as HTMLButtonElement;
-    const toggleThemeButton = getById('toggle-theme-button') as HTMLButtonElement;
-    const toggleNewInstructionsButton = getById('toggle-new-instructions-button') as HTMLButtonElement;
+    const toggleThemeButton = getById("toggle-theme-button") as HTMLButtonElement;
+    const toggleNewInstructionsButton = getById("toggle-new-instructions-button") as HTMLButtonElement;
     const editorContainer = doc.querySelector(".editor-container") as HTMLDivElement;
     const resultContainer = doc.querySelector(".result-area") as HTMLDivElement;
 
     const bodyElement = document.body as HTMLBodyElement;
 
     let allowNewInstructions = true;
+
+    // Determina a visibilidade da tartaruga :)
+    if (stepCountRange.value !== "0") {
+        turtle.style.visibility = "hidden";
+    }
+    else {
+        turtle.style.visibility = "visible";
+    }
 
     /**
       Ao reabrir a página do editor, tentar carregar o código que estava
@@ -153,33 +104,33 @@ function main() {
     }
     loadedLocalStorage();
 
-    function applyTheme(editor: Ace.Editor, theme: 'dark' | 'light') {
-        bodyElement.setAttribute('data-theme', theme);
-        toggleThemeButton.setAttribute('aria-pressed', String(theme === 'dark'));
-        localStorage.setItem('norma-theme', theme);
+    function applyTheme(editor: Ace.Editor, theme: "dark" | "light") {
+        bodyElement.setAttribute("data-theme", theme);
+        toggleThemeButton.setAttribute("aria-pressed", String(theme === "dark"));
+        localStorage.setItem("norma-theme", theme);
 
-        const aceTheme = theme === 'dark' ? 'cloud_editor_dark' : 'textmate';
+        const aceTheme = theme === "dark" ? "cloud_editor_dark" : "textmate";
         setTheme(editor, aceTheme);
     }
 
-    const savedTheme = (localStorage.getItem('norma-theme') as 'dark' | 'light') || 'dark';
+    const savedTheme = (localStorage.getItem("norma-theme") as "dark" | "light") || "dark";
     applyTheme(editor, savedTheme);
 
-    toggleThemeButton.addEventListener('click', () => {
-        const current = bodyElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        applyTheme(editor, current === 'dark' ? 'light' : 'dark');
+    toggleThemeButton.addEventListener("click", () => {
+        const current = bodyElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+        applyTheme(editor, current === "dark" ? "light" : "dark");
     });
 
     function applyNewInstructions(value: "true" | "false") {
-        bodyElement.setAttribute('data-new-instructions', value);
-        toggleThemeButton.setAttribute('aria-pressed', String(value === 'true'));
-        allowNewInstructions = value === 'true' ? true : false;
+        bodyElement.setAttribute("data-new-instructions", value);
+        toggleThemeButton.setAttribute("aria-pressed", String(value === "true"));
+        allowNewInstructions = value === "true" ? true : false;
         createProgram(allowNewInstructions);
-        localStorage.setItem('norma-new-instructions', value);
+        localStorage.setItem("norma-new-instructions", value);
     }
 
-    toggleNewInstructionsButton.addEventListener('click', () => {
-        const current = bodyElement.getAttribute('data-new-instructions') === "true" ? "false" : "true";
+    toggleNewInstructionsButton.addEventListener("click", () => {
+        const current = bodyElement.getAttribute("data-new-instructions") === "true" ? "false" : "true";
         applyNewInstructions(current);
     });
 
@@ -187,7 +138,7 @@ function main() {
 
     addScrollToErrorBehaviour(editor, messageArea);
 
-    toggleVimModeCheckBox.addEventListener('click', (e: Event) => {
+    toggleVimModeCheckBox.addEventListener("click", (e: Event) => {
         const t = e.target! as HTMLInputElement;
         setVimModeIfChecked(editor, t);
     });
@@ -211,13 +162,12 @@ function main() {
         setLocalStorageWithTTL("code", editor.getValue(), localStorageTTL);
         createProgram(allowNewInstructions);
     }, timeToCheck);
-    editor.session.on('change', handleEditorChange);
+    editor.session.on("change", handleEditorChange);
 
     // Preserva a posição do cursor, caso a aba seja fechada por engano.
-    editor.selection.on('changeCursor', () => {
+    editor.selection.on("changeCursor", () => {
         setLocalStorageWithTTL("cursorPosition", editor.getCursorPosition(), localStorageTTL);
     });
-
 
     compileButton.onclick = () => {
         const result = compile();
@@ -228,14 +178,13 @@ function main() {
             (document.getElementById("result") as HTMLDivElement).innerHTML = "";
             (document.getElementById("registers") as HTMLDivElement).innerHTML = "";
             const norma: NormaMono = result;
-            const lines = new Map<string, number>
+            const lines = new Map<string, number>();
             const instructions = norma.main.instructions;
             let i = 1;
             for (const inst of instructions) {
                 lines.set(inst.label, i++);
             }
             const stringValue = instructions.map(instToString).join("\n");
-
 
             const monoEditor = createEditor("result");
             monoEditor.resize();
@@ -256,7 +205,7 @@ function main() {
             monoEditor.container.classList.add("noselection");
             monoEditor.setValue(stringValue);
 
-            editor.renderer.on('themeChange', () => {
+            editor.renderer.on("themeChange", () => {
                 monoEditor.setTheme(editor.renderer.getTheme());
             });
 
@@ -264,7 +213,7 @@ function main() {
                 const line = lines.get(norma.nextLabel);
                 if (line && monoEditor) {
                     monoEditor.moveCursorTo(line - 1, 0);
-                    monoEditor.scrollToLine(line - 1, true, true, () => { });
+                    monoEditor.scrollToLine(line - 1, true, true, () => {});
                 }
             }
 
@@ -281,7 +230,7 @@ function main() {
             };
 
             setXInput.onkeydown = (e: KeyboardEvent) => {
-                if (e.key === 'Enter') {
+                if (e.key === "Enter") {
                     setXButton.click();
                     e.preventDefault();
                 }
@@ -316,17 +265,29 @@ function main() {
             stepCountRange.oninput = () => {
                 stepCountInput.value = stepCountRange.value;
                 n = parseInt(stepCountRange.value);
+                if (n === 0) {
+                    turtle.style.visibility = "visible";
+                }
+                else {
+                    turtle.style.visibility = "hidden";
+                }
             };
 
-            for (const eventType of ['change', 'blur']) {
+            for (const eventType of ["change", "blur"]) {
                 stepCountInput.addEventListener(eventType, () => {
                     const min = parseInt(stepCountRange.min, 10);
                     const max = parseInt(stepCountRange.max, 10);
-                    const value = clamp(parseInt(stepCountInput.value, 10), min, max)
+                    const value = clamp(parseInt(stepCountInput.value, 10), min, max);
                     const strValue = value.toString();
                     stepCountRange.value = strValue;
                     stepCountInput.value = strValue;
                     n = value;
+                    if (n === 0) {
+                        turtle.style.visibility = "visibile";
+                    }
+                    else {
+                        turtle.style.visibility = "hidden";
+                    }
                 });
             }
 
@@ -357,7 +318,7 @@ function main() {
 
     function updateRegiterAreas(norma: NormaMono) {
         const memory = norma.memory;
-        registerArea.innerHTML = '';
+        registerArea.innerHTML = "";
         const paragraphs = [];
         for (const [k, v] of memory.entries()) {
             const str = Array.isArray(v) ? arrayToString(v) : v.toString();
@@ -368,18 +329,17 @@ function main() {
     }
 
     function toggleVisibility() {
-
-        editorContainer.classList.toggle('hide');
-        resultContainer.classList.toggle('hide');
+        editorContainer.classList.toggle("hide");
+        resultContainer.classList.toggle("hide");
 
         editingGroup.classList.toggle("hide");
         runningGroup.classList.toggle("hide");
     }
 
-    //================================================
+    // ================================================
     // Carrega um arquivo salvo em disco
-    //================================================
-    loadFileButton.addEventListener('click', async _ => {
+    // ================================================
+    loadFileButton.addEventListener("click", async _ => {
         const result = await openFileDialog({ accept: "*", multiple: false });
         if (result) {
             let file: File = Array.isArray(result) ? result[0] : result;
@@ -390,10 +350,10 @@ function main() {
         }
     });
 
-    //================================================
+    // ================================================
     // Salva o programa em disco
-    //================================================
-    saveFileButton.addEventListener('click', async _ => {
+    // ================================================
+    saveFileButton.addEventListener("click", async _ => {
         const content = editor.getValue();
         let programName = "program";
         /// Verifica se o programa começa com um comentário, e usa
@@ -410,8 +370,8 @@ function main() {
      * Limpa a lista de mensagens à direita do editor, e remove as marcações nas linhas contendo os erros.
      */
     function clearErrorMessages() {
-        messageArea.classList.remove('visible');
-        messageArea.innerHTML = '';
+        messageArea.classList.remove("visible");
+        messageArea.innerHTML = "";
         editor.getSession().clearAnnotations();
     }
 
@@ -431,12 +391,12 @@ function main() {
         // const errorStrategy = new PortugueseErrorStrategy();
         const errorListener = new ErrorListener();
         const lexer = new NormaLexer(stream);
-        lexer.removeErrorListeners();           // remove o error listener padrão que usa `console.error()`
-        lexer.addErrorListener(errorListener);  // usa meu próprio errorListener
+        lexer.removeErrorListeners(); // remove o error listener padrão que usa `console.error()`
+        lexer.addErrorListener(errorListener); // usa meu próprio errorListener
 
         const tokenStream = new CommonTokenStream(lexer);
         const parser = new NormaParser(tokenStream);
-        parser.removeErrorListeners();          // remove o error listener padrão que usa `console.error()`
+        parser.removeErrorListeners(); // remove o error listener padrão que usa `console.error()`
         parser.addErrorListener(errorListener); // usa meu próprio errorListener
 
         const tree: DefinitionsContext = parser.definitions();
@@ -478,7 +438,7 @@ function main() {
             }
         }
         return ["Programa não definido"];
-    };
+    }
 
     function setTheme(editor: Ace.Editor, theme: string = "cloud_editor_dark") {
         const fullPath = "ace/theme/" + theme;
@@ -496,15 +456,15 @@ function showErrors(editor: Ace.Editor, messageArea: HTMLDivElement, errors: Par
     const annotations: Ace.Annotation[] = [];
     const paragraphs: HTMLParagraphElement[] = [];
     for (const error of errors) {
-        if (typeof error === 'string') {
+        if (typeof error === "string") {
             const p = document.createElement("p") as HTMLParagraphElement;
-            p.classList.add('message', 'error');
+            p.classList.add("message", "error");
             p.innerHTML = error;
             paragraphs.push(p);
         }
         else {
             const p = document.createElement("p") as HTMLParagraphElement;
-            p.classList.add('message', 'error');
+            p.classList.add("message", "error");
             p.dataset.errorLine = error.line.toString();
             p.dataset.errorColumn = error.column.toString();
             p.innerHTML = `<strong>${error.line}:${error.column}</strong> ${error.message}`;
@@ -540,17 +500,17 @@ function debounce(fn: (delta: number) => void, delay: number) {
 }
 
 function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivElement) {
-    ['pointerdonw', 'click'].forEach((eventType) => {
+    ["pointerdonw", "click"].forEach((eventType) => {
         messageArea.addEventListener(eventType, (e: Event) => {
             const target = e.target;
             if (target && target instanceof HTMLElement) {
-                const clicked = target.closest('.message') as HTMLParagraphElement;
+                const clicked = target.closest(".message") as HTMLParagraphElement;
                 const lineNumber = clicked.dataset.errorLine;
                 const columnNumber = clicked.dataset.errorColumn;
                 if (lineNumber && columnNumber) {
                     const row = parseInt(lineNumber) - 1;
                     const column = parseInt(columnNumber);
-                    editor.scrollToLine(row, true, true, () => { });
+                    editor.scrollToLine(row, true, true, () => {});
                     editor.moveCursorTo(row, column);
                     editor.clearSelection();
                     editor.focus();
@@ -561,12 +521,12 @@ function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivEleme
 }
 
 function arrayToString(xs: RegVal[]): String {
-    return '[' + xs.map(x => Array.isArray(x) ? arrayToString(x) : x.toString()).join(', ') + ']';
+    return "[" + xs.map(x => Array.isArray(x) ? arrayToString(x) : x.toString()).join(", ") + "]";
 }
 
 function setVimModeIfChecked(editor: Ace.Editor, input: HTMLInputElement) {
     if (input.checked) {
-        editor.setKeyboardHandler('ace/keyboard/vim');
+        editor.setKeyboardHandler("ace/keyboard/vim");
         setLocalStorageWithTTL("vim", { value: "true" }, localStorageTTL);
     }
     else {
@@ -602,5 +562,4 @@ function getLocalStorage(key: string) {
     }
 }
 
-
-document.addEventListener('DOMContentLoaded', main);
+document.addEventListener("DOMContentLoaded", main);

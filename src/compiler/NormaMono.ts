@@ -1,5 +1,5 @@
 import { primes } from "../utils/Primes";
-import type { Inst, Label, RegArg, RegisterName, ConstArg, ArrayArg, Block } from "./Ast";
+import type { ArrayArg, Block, ConstArg, Inst, Label, RegArg, RegisterName } from "./Ast";
 
 export type Nat = bigint;
 export type RegVal = Nat | RegVal[];
@@ -22,7 +22,7 @@ export class NormaMono {
     registerNames: Set<string>;
     isRunning = false;
     step: number = 0;
-    nextLabel: Label = '';
+    nextLabel: Label = "";
     instructionMap: Map<Label, Inst>;
     memory: Map<RegisterName, RegVal>;
     main: Block;
@@ -51,7 +51,7 @@ export class NormaMono {
         let value = NormaMono.parseInput(text);
         // console.log(value);
         if (NormaMono.isRegValue(value)) {
-            this.memory.set('X', value);
+            this.memory.set("X", value);
         }
         else {
             alert("Valor inválido");
@@ -60,7 +60,7 @@ export class NormaMono {
     }
 
     private static isRegValue(n: any): boolean {
-        if (typeof n === 'bigint') {
+        if (typeof n === "bigint") {
             return true;
         }
         else if (Array.isArray(n)) {
@@ -162,9 +162,9 @@ export class NormaMono {
         if (regArg.indexing !== null) {
             return regArg.indexing.map(i => {
                 switch (i.type) {
-                    case 'constArg':
+                    case "constArg":
                         return i.constant;
-                    case 'regArg':
+                    case "regArg":
                         const value = this.memory.get(i.registerName) ?? 0n;
                         const [v, _] = regGet(value, this.getIndices(i));
                         return regToNat(v);
@@ -193,52 +193,52 @@ export class NormaMono {
 
         if (inst) {
             switch (inst.type) {
-                case 'setRegister': {
+                case "setRegister": {
                     this.setRegister(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'setRegisterLen': {
+                case "setRegisterLen": {
                     this.setRegisterLen(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'setNumber': {
+                case "setNumber": {
                     this.setNumber(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'setArray': {
+                case "setArray": {
                     this.setArray(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'setArrayLen': {
+                case "setArrayLen": {
                     this.setArrayLen(inst.regArg, inst.value);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'inc': {
+                case "inc": {
                     this.inc(inst.regArg);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'dec': {
+                case "dec": {
                     this.dec(inst.regArg);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'add': {
+                case "add": {
                     this.add(inst.regArg, inst.num.constant);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'sub': {
+                case "sub": {
                     this.sub(inst.regArg, inst.num.constant);
                     this.nextLabel = inst.next;
                     break;
                 }
-                case 'zero': {
+                case "zero": {
                     this.nextLabel = this.isZero(inst.regArg) ? inst.ifTrue : inst.ifFalse;
                     break;
                 }
@@ -273,7 +273,7 @@ export class NormaMono {
     private jsonToRegVal(text: string): RegVal {
         try {
             const value: any = JSON.parse(text);
-            if (typeof value === 'string') {
+            if (typeof value === "string") {
                 return BigInt(value);
             }
             else if (Array.isArray(value)) {
@@ -282,7 +282,8 @@ export class NormaMono {
             else {
                 return ZERO;
             }
-        } catch (e) {
+        }
+        catch (e) {
             if (e instanceof SyntaxError) {
                 alert(e.message);
             }
@@ -295,20 +296,20 @@ export class NormaMono {
 
     private static buildRegisterNames(instructions: Inst[]): Set<Label> {
         const s: Set<Label> = new Set();
-        s.add('X');
-        s.add('Y');
+        s.add("X");
+        s.add("Y");
         for (const inst of instructions) {
             switch (inst.type) {
-                case 'setRegister':
-                case 'setRegisterLen':
-                case 'setNumber':
-                case 'setArray':
-                case 'setArrayLen':
-                case 'inc':
-                case 'dec':
-                case 'add':
-                case 'sub':
-                case 'zero':
+                case "setRegister":
+                case "setRegisterLen":
+                case "setNumber":
+                case "setArray":
+                case "setArrayLen":
+                case "inc":
+                case "dec":
+                case "add":
+                case "sub":
+                case "zero":
                     s.add(inst.regArg.registerName); // TODO: Confirmar se está certo
                     break;
                 default: {
@@ -337,15 +338,17 @@ function enquoteBigNumber(jsonString: string, bigNumChecker: BigNumChecker): str
             (matchingSubstr, prefix, bigNum, suffix) =>
                 bigNumChecker(bigNum)
                     ? `${prefix}"${bigNum}"${suffix}`
-                    : matchingSubstr
+                    : matchingSubstr,
         );
 }
 
 function parseWithBigInt(jsonString: string, bigNumChecker: BigNumChecker) {
     return JSON.parse(
         enquoteBigNumber(jsonString, bigNumChecker),
-        (_, value) => !isNaN(value) && bigNumChecker(value) || (typeof value === 'number') ?
-            BigInt(value) : value
+        (_, value) =>
+            !isNaN(value) && bigNumChecker(value) || (typeof value === "number")
+                ? BigInt(value)
+                : value,
     );
 }
 
@@ -437,10 +440,10 @@ export function regToNat(xs: RegVal): Nat {
     let val = ONE;
     for (let i = 0, len = xs.length; i < len; ++i) {
         if (Array.isArray(xs[i])) {
-            val *= (primes.get(i) ** (regToNat(xs[i]) as Nat));
+            val *= primes.get(i) ** (regToNat(xs[i]) as Nat);
         }
         else {
-            val *= (primes.get(i) ** (xs[i] as Nat));
+            val *= primes.get(i) ** (xs[i] as Nat);
         }
     }
     return val;
