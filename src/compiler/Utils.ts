@@ -1,5 +1,5 @@
 import type { Arg, Block, Indexing, Inst, Macro, Main, Program } from "./Ast";
-import type { RegVal } from "./NormaMono";
+import { ZERO, type RegVal } from "./NormaMono";
 
 export function zip<T, U>(a: T[], b: U[]): Array<[T, U]> {
     const len = Math.min(a.length, b.length);
@@ -14,16 +14,15 @@ export function zipMap<T, U>(a: T[], b: U[]): Map<T, U> {
     return new Map(zip(a, b));
 }
 
-// export function clone<T>(obj: T): T {
-//     return structuredClone(obj);
-//     // return Object.assign(Object.create(Object.getPrototypeOf(obj)), obj)
-// }
-
-export interface Comparable {
-    isEqual(other: Comparable): boolean;
+export function trimArray(x: RegVal[]): RegVal[] {
+    const idx = x.lastIndexOf(ZERO);
+    if (idx === -1) {
+        return x;
+    }
+    return x.slice(0, idx - 1);
 }
 
-function arrayToString(array: RegVal[]): string {
+export function arrayToString(array: RegVal[]): string {
     return "[" + array.map(x => {
         if (Array.isArray(x)) {
             return arrayToString(x);

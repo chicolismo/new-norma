@@ -20,7 +20,6 @@ function debug(...args: any): void {
 
 export class NormaMono {
     registerNames: Set<string>;
-    isRunning = false;
     step: number = 0;
     nextLabel: Label = "";
     instructionMap: Map<Label, Inst>;
@@ -49,13 +48,12 @@ export class NormaMono {
 
     public setX(text: string): void {
         let value = NormaMono.parseInput(text);
-        // console.log(value);
         if (NormaMono.isRegValue(value)) {
             this.memory.set("X", value);
         }
         else {
-            alert("Valor inválido");
-            // this.memory.set('X', ZERO);
+            this.isHalted = true;
+            throw new XValueError(`Valor "${text}" é inválid para X`);
         }
     }
 
@@ -178,7 +176,8 @@ export class NormaMono {
 
     private getLength(val: RegVal): Nat {
         if (val === ZERO) {
-            throw new LengthOfZeroError(`Valor '${val}' não tem tamanho`);
+            this.isHalted = true;
+            throw new LengthOfZeroError(`${this.nextLabel}: Valor '${val}' não tem tamanho`);
         }
         if (Array.isArray(val)) {
             return BigInt(val.length);
@@ -261,36 +260,16 @@ export class NormaMono {
         }
         catch (e) {
             this.isHalted = true;
-            // Estado inválido, resetar
             this.reset();
             alert("Erro: " + (e as Error).message);
-            // TODO: Exibir diálogo.
-            // this.errors.push((e as Error).message);
             throw e;
         }
     }
 
-    private jsonToRegVal(text: string): RegVal {
-        try {
-            const value: any = JSON.parse(text);
-            if (typeof value === "string") {
-                return BigInt(value);
-            }
-            else if (Array.isArray(value)) {
-                return value.map(BigInt);
-            }
-            else {
-                return ZERO;
-            }
-        }
-        catch (e) {
-            if (e instanceof SyntaxError) {
-                alert(e.message);
-            }
-            else {
-                throw e;
-            }
-            return ZERO;
+    public run() {
+        this.isHalted = false;
+        while (!this.isHalted) {
+            this.executeNextInstruction();
         }
     }
 
@@ -322,6 +301,10 @@ export class NormaMono {
 
     private static parseInput(text: string): any {
         return parseWithBigInt(text, isBigNumber);
+    }
+
+    public get(regName: string): RegVal {
+        return this.memory.get(regName) ?? 0n;
     }
 }
 
@@ -356,6 +339,9 @@ export class IndexingZeroError extends Error {
 }
 
 export class LengthOfZeroError extends Error {
+}
+
+export class XValueError extends Error {
 }
 
 function isZero(x: RegVal): boolean {

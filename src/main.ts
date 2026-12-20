@@ -213,7 +213,7 @@ function main() {
                 const line = lines.get(norma.nextLabel);
                 if (line && monoEditor) {
                     monoEditor.moveCursorTo(line - 1, 0);
-                    monoEditor.scrollToLine(line - 1, true, true, () => {});
+                    monoEditor.scrollToLine(line - 1, true, true, () => { });
                 }
             }
 
@@ -225,8 +225,13 @@ function main() {
 
             setXButton.onclick = () => {
                 const value = setXInput.value;
-                norma.setX(value);
-                updateRegiterAreas(norma);
+                try {
+                    norma.setX(value);
+                    updateRegiterAreas(norma);
+                }
+                catch (e) {
+                    alert((e as Error).message);
+                }
             };
 
             setXInput.onkeydown = (e: KeyboardEvent) => {
@@ -510,7 +515,7 @@ function addScrollToErrorBehaviour(editor: Ace.Editor, messageArea: HTMLDivEleme
                 if (lineNumber && columnNumber) {
                     const row = parseInt(lineNumber) - 1;
                     const column = parseInt(columnNumber);
-                    editor.scrollToLine(row, true, true, () => {});
+                    editor.scrollToLine(row, true, true, () => { });
                     editor.moveCursorTo(row, column);
                     editor.clearSelection();
                     editor.focus();

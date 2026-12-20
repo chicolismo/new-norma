@@ -8,6 +8,7 @@ operation clear(X) {
 operation move(A, B) {
     1: do clear(MoveT) goto 2
     2: do clear(A) goto zeroB
+
 zeroB:
     if zero B then goto recoverB else goto 3
     3: do inc A goto 4
@@ -73,8 +74,7 @@ operation copyArray(Acc, Len, Xs) {
 }
 
 main {
-    // 0: do X <- [54, 23, 45, 11, 91, 58, 28, 24, 41, 44] goto 1
-    0: do move(XLen, X[0]) goto 1
-    1: do copyArray(Y, XLen, X[1]) goto 2
+    // 0: do X <- [10, [54, 23, 45, 11, 91, 58, 28, 24, 41, 44]] goto 1
+    1: do copyArray(Y, X[0], X[1]) goto 2
     2: do bubbleSort(X[0], Y) goto end
 }
