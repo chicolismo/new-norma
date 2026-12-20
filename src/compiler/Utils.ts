@@ -154,6 +154,14 @@ export function instToHtml(inst: Inst): string {
                 + "<span class=\"keyword\">goto</span> "
                 + `<span class="label">${next}</span>`;
         }
+        case 'setArrayLen': {
+            let { label, regArg, value, next } = inst;
+            return `<span class="label">${label}</span>: `
+                + "<span class=\"keyword\">do</span> "
+                + `<span class="macro-name">${argToString(regArg)}</span> <- (${arrayToString(value.constant)}) `
+                + "<span class=\"keyword\">goto</span> "
+                + `<span class="label">${next}</span>`;
+        }
     }
 }
 
