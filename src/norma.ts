@@ -1,6 +1,6 @@
 // vim: set foldmethod=marker :
 import { CharStream, CommonTokenStream, ParseTreeWalker } from "antlr4ng";
-import { DefinitionsContext, NormaParser } from "./compiler/NormaParser";
+import { NormaParser } from "./compiler/NormaParser";
 import { ErrorListener, type ParserError } from "./compiler/ErrorListener";
 import { Listener } from "./compiler/Listener";
 import { NormaLexer } from "./compiler/NormaLexer";
@@ -8,11 +8,12 @@ import { NormaMono, XValueError, type RegVal } from "./compiler/NormaMono";
 import { arrayToString, trimArray } from "./compiler/Utils";
 import { expandMacros } from "./compiler/MacroExpansion";
 import { parseArgs } from "node:util";
-import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import * as fs from "node:fs"; // Don't care for promises and async
 
-async function main() {
+function main() {
     const helpText = `
-Usage: norma [options]
+Usage: ./norma [options]
 
 Options:
   -f, --file   <string>            The file with the code to be run.
@@ -22,36 +23,23 @@ Options:
   -h, --help                       Show this help message
 `;
 
-    let values
+    let values;
     try {
         values = parseArgs({
             options: {
-                file: {
-                    type: "string",
-                    short: "f",
-                },
-                xValue: {
-                    type: "string",
-                    short: "x",
-                },
-                yValue: {
-                    type: "string",
-                    short: "y",
-                },
-                restrictedNewInstructions: {
-                    type: "boolean",
-                    short: "r",
-                    default: false,
-                }
+                file: { type: "string", short: "f" },
+                xValue: { type: "string", short: "x" },
+                yValue: { type: "string", short: "y" },
+                restrictedNewInstructions: { type: "boolean", short: "r", default: false },
             }
         }).values;
-    } catch (e) {
+    } catch (_) {
         console.log(helpText);
         process.exit(0);
     }
 
     if (!values.file) {
-        console.error("Arquivo é obrigatório");
+        console.error("O caminho do arquivo é obrigatório");
         console.log(helpText);
         process.exit(1);
     }
@@ -68,24 +56,42 @@ Options:
         process.exit(1);
     }
 
-    const code = await readFile(values.file);
+    if (!fs.existsSync(values.file)) {
+        console.log("ERRO:", `Arquivo ${values.file} não existe!`);
+        process.exit(1);
+    }
+    try {
+        // Testa se o arquivo pode ser lido.
+        fs.accessSync(values.file, fs.constants.R_OK);
+    }
+    catch (err) {
+        console.error((err as Error).message);
+        process.exit(1);
+    }
 
-    clearErrorMessages();
-
+    const code = fs.readFileSync(values.file, 'utf-8');
     const x = values.xValue.trim();
-    const y = values.yValue.trim().replaceAll(' ', '').replaceAll(',', ', ');
-    const normaMono = runProgram(code, values.xValue, values.restrictedNewInstructions);
+    let y = values.yValue.trim().replaceAll(' ', '').replaceAll(',', ', ');
+    if (y.matchAll(/^\d+$/g)) {
+        y = formatNumber(BigInt(y));
+    }
+    const normaMono = runProgram(code, x, values.restrictedNewInstructions);
     if (errors.length > 0) {
         showErrors();
     }
     else if (normaMono) {
         const memY = normaMono.get('Y');
         const strValue = valueToString(memY);
-        console.log("X:", x);
-        console.log("Y esperado:", y);
-        console.log("Y recebido:", strValue);
-        console.log("Valor de Y está correto?", strValue === y);
-        console.log("Número de instruções:", normaMono?.instructionCounter);
+        const filePath = fs.realpathSync(values.file);
+        const message = `
+    Arquivo:          ${path.basename(filePath)}
+    X:                ${x}
+    Y esperado:       ${y}
+    Y recebido:       ${strValue}
+    Y está correto?   ${strValue === y ? "Sim" : "Não"}
+    Nº de instruções: ${formatNumber(normaMono.instructionCounter)}
+        `;
+        console.log(message);
     }
     else {
         console.error("Programa não definido");
@@ -95,22 +101,23 @@ Options:
 function runProgram(code: string, x: string, restrictNewInstructions: boolean) {
     clearErrorMessages();
 
-    // const code: string = editor.session.getValue();
     const stream: CharStream = CharStream.fromString(code);
-
-    // const errorStrategy = new PortugueseErrorStrategy();
-    const errorListener = new ErrorListener();
     const lexer = new NormaLexer(stream);
-    lexer.removeErrorListeners(); // remove o error listener padrão que usa `console.error()`
-    lexer.addErrorListener(errorListener); // usa meu próprio errorListener
+
+    const errorListener = new ErrorListener();
+
+    lexer.removeErrorListeners();           // remove o error listener padrão que usa `console.error()`
+    lexer.addErrorListener(errorListener);  // usa meu próprio errorListener
 
     const tokenStream = new CommonTokenStream(lexer);
     const parser = new NormaParser(tokenStream);
-    parser.removeErrorListeners(); // remove o error listener padrão que usa `console.error()`
+
+    parser.removeErrorListeners();          // remove o error listener padrão que usa `console.error()`
     parser.addErrorListener(errorListener); // usa meu próprio errorListener
 
-    const tree: DefinitionsContext = parser.definitions();
+    const parseTree = parser.definitions();
 
+    // Remove o errorListener do lexer e do parser.
     lexer.removeErrorListeners();
     parser.removeErrorListeners();
 
@@ -118,30 +125,34 @@ function runProgram(code: string, x: string, restrictNewInstructions: boolean) {
         addError(errorListener.errors);
     }
     else {
-        const walker = new Listener();
-        walker.allowNewInstructions(!restrictNewInstructions);
-        ParseTreeWalker.DEFAULT.walk(walker, tree);
-        if (walker.errors.length > 0) {
-            addError(walker.errors);
+        const listener = new Listener();
+        listener.allowNewInstructions(!restrictNewInstructions);
+
+        ParseTreeWalker.DEFAULT.walk(listener, parseTree);
+
+        if (listener.errors.length > 0) {
+            addError(listener.errors);
         }
-        else if (walker.program) {
-            const mainBlock = expandMacros(walker.program);
+        else if (listener.program) {
+            const mainBlock = expandMacros(listener.program);
             const normaMono = new NormaMono(mainBlock);
+
             try {
                 normaMono.setX(x);
                 normaMono.run();
             }
-            catch (e) {
-                if (e instanceof SyntaxError) {
-                    addError("Valor de X com erro de sintaxe: " + (e as SyntaxError).message);
+            catch (err) {
+                if (err instanceof SyntaxError) {
+                    addError("Valor de X com erro de sintaxe: " + (err as SyntaxError).message);
                 }
-                else if (e instanceof XValueError) {
-                    addError("Valor de X inválido: " + (e as XValueError).message);
+                else if (err instanceof XValueError) {
+                    addError("Valor de X inválido: " + (err as XValueError).message);
                 }
                 else {
-                    addError((e as Error).message);
+                    addError((err as Error).message);
                 }
             }
+
             return normaMono;
         }
     }
@@ -153,7 +164,7 @@ function valueToString(value: RegVal | RegVal[]): string {
         return arrayToString(trimArray(value));
     }
     else {
-        return value.toString();
+        return formatNumber(value);
     }
 }
 
@@ -189,9 +200,8 @@ function showErrors(): void {
     }
 }
 
-async function readFile(path: string): Promise<string> {
-    const code = await fs.readFile(path, 'utf-8');
-    return code;
+function formatNumber(n: bigint | number | Intl.StringNumericLiteral): string {
+    return Intl.NumberFormat('pt-Br').format(n);
 }
 
 main();

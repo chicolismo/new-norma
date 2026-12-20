@@ -9,7 +9,7 @@ export default defineConfig({
     envDir: "../",
     build: {
         ssr: true,
-        target: "node25",
+        target: "node26",
         rollupOptions: {
             input: {
                 main: resolve(import.meta.dirname, 'src/index.html'),
